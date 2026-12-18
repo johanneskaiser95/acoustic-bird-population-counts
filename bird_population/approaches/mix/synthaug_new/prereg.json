@@ -1,0 +1,137 @@
+{
+ "created": "2026-10-09T10:40:29",
+ "sha256": "6b8792a2451964b6ab2201934f490e3bf35ff31c400fdd341b3b9d02ced245c3",
+ "wp": "WP-G-10",
+ "arms": {
+  "A": "original snippet pool, original recipe, retrained",
+  "B": "training-call positions real or generated twin 1:1 (seeded half), clip count and recipe unchanged",
+  "C": "every training-call position its generated twin, clip count and recipe unchanged"
+ },
+ "generator": {
+  "version": "cfm_g2",
+  "steps": 50,
+  "seed": 0,
+  "conditions": "per training call of the clip set's own snippet pool (builder split); recordings in data_gen's test split lend none (twin takes a random allowed call's); no iNat, no aviary audio"
+ },
+ "validation": "val clips identical in all arms (real val calls): early stopping judged on the same real clips",
+ "seeds": {
+  "flamingo": {
+   "A": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "B": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "C": [
+    0,
+    1,
+    2
+   ]
+  },
+  "quelea": {
+   "A": [
+    0,
+    1,
+    2
+   ],
+   "B": [
+    0,
+    1,
+    2
+   ],
+   "C": [
+    0,
+    1,
+    2
+   ]
+  },
+  "ibis": {
+   "A": [
+    0,
+    1,
+    2
+   ],
+   "B": [
+    0,
+    1,
+    2
+   ],
+   "C": [
+    0,
+    1,
+    2
+   ]
+  }
+ },
+ "evaluation": {
+  "pipeline": "approaches/ablation stages 1-4, unchanged, model folder as parameter",
+  "config": {
+   "flamingo": "crnn+tail+plain",
+   "quelea": "crnn+tail+plain",
+   "ibis": "crnn+tail+days+plain"
+  },
+  "per_seed": "each seed alone (S1 with one seed: the median is that seed)",
+  "system": "median over seeds 0-2, as the reference",
+  "reference": {
+   "flamingo": [
+    18.25,
+    18.0
+   ],
+   "ibis": [
+    0.0,
+    0.5
+   ],
+   "quelea_crnn": [
+    93.0,
+    39.0
+   ],
+   "quelea_cwr": [
+    0.5,
+    0.5
+   ]
+  }
+ },
+ "decision_rule": "Per species, an arm X in {B, C} replaces A only if, on the seeds X and A share (paired by seed), the mean dev-LOO MAE of X is below that of A AND X is strictly better than A on more than half of those seeds. If B and C both pass, the lower mean dev-LOO MAE wins. Quelea: its reference is the baseline CWR (dev-LOO 0.50); a passing arm replaces it only if its 3-seed system (median over seeds 0-2) is also below 0.50 on dev. Eval numbers of every arm are reported after the decision is frozen; they decide nothing.",
+ "decision": {
+  "metric": "dev_mae",
+  "pairing": "seed",
+  "better": "strict",
+  "majority": "> half of paired seeds",
+  "quelea_reference_dev": 0.5
+ },
+ "code": {
+  "arms.py": "0e2bdbabf579aadf1582a23712e0266da7f415301d21fbe2da70529dd8f23ae5",
+  "pools.py": "7d4dc29387b8590995176f49e5c146a2c31ccd3d4588e937b8973da1213d058b",
+  "build.py": "fc6c9cc6df7e37a03b82b7b2ff82a00776e69d90f837951aefc2269cb3f2b1da",
+  "train.py": "9bd9548b852e039b0b9bbee13c8846032eec56408a44b7f2ba02a2549b9c9145",
+  "infer.py": "870c7924a143151618d923993136beee428b55a8ece0020464ebf3d9b413b4d9",
+  "evaluate.py": "a15c9e25dc2512392517ad804e43006dc27b3d44ba13d034fbe00fa2bf3e45e8"
+ },
+ "path_edits": [
+  {
+   "date": "2026-10-22",
+   "file": "arms.py",
+   "reason": "path only: data_gen/ moved to data_gen/archive/ (DATA_GEN); no number changes",
+   "old_code_sha256": "c8b914c1a0eef9cb0908321e6791bff1de7fda29bd52d9081e43a6712a953aed",
+   "old_record_sha256": "a339e3af7ef833dd27fab1464777b1444f8f457d4cc59cdc22de16ba91020e5d"
+  }
+ ]
+}

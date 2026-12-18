@@ -1,0 +1,33 @@
+# WP-S-08 calibration trial (dev_aviary_5)
+name: calib_r2_06
+seed: 5
+generator: cfm_g2
+aviary: calib_r2_06
+schedule:
+  aviary: dev_aviary_5
+  species: flamingo
+  days:
+  - d1
+  hours:
+  - 6
+  - 8
+background:
+  level_db: -6
+species:
+  flamingo:
+    n: 52
+    a:
+    - 0.5
+    - 1.0
+    lam_per_h: 11.633
+    bout_scale: 1.171
+    synchrony:
+      chorus_per_h: 19.381
+      fraction: 0.291
+      jitter_s: 2.0
+    individuals:
+      voice_between: 0.5
+      level_db:
+      - -20.54
+      - -2.54
+    calls_per_individual: 20

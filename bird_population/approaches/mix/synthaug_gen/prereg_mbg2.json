@@ -1,0 +1,41 @@
+{
+ "created": "2026-11-13T00:10:25",
+ "wp": "WP-N-08",
+ "question": "does guidance 2 hurt the counter also at multibudget, where the detectors barely see a difference between g1 and g2? WP-F-13/F-14 measured guidance only at multi.",
+ "when": "frozen before the first training of WP-N-08 (no multibudget_*_g2 twin, clip or counter exists yet), but after WP-F-13/F-14 reported the multibudget_*_g1 results; so the contrast is post hoc, the run is not",
+ "arm": "C: every training call replaced by its twin, recipe of WP-G-10; config per species as in WP-G-10 (crnn+tail+plain, ibis +days)",
+ "design": "WP-F-13 unchanged for multibudget_g2 at generator seeds 0, 1 and 2; nothing reused from WP-F-12; multibudget_s{0,1,2}_g1 rows taken from results/seeds/runs.csv (WP-F-14)",
+ "seeds": "flamingo 0-9, quelea and ibis 0-2",
+ "contrasts": {
+  "guidance_budget": {
+   "0": [
+    "multibudget_s0_g1",
+    "multibudget_s0_g2"
+   ],
+   "1": [
+    "multibudget_s1_g1",
+    "multibudget_s1_g2"
+   ],
+   "2": [
+    "multibudget_s2_g1",
+    "multibudget_s2_g2"
+   ]
+  }
+ },
+ "rule": "a better than b: mean MAE lower AND strictly lower on more than half of the seeds a and b share, per species, on dev and on eval separately. A finding needs dev and eval to agree. With 2 to 4 aviaries per split this describes, it does not test. Nothing is selected, so dev and eval are computed together.",
+ "replication_rule": "per generator seed the WP-F-13 rule. A finding is 'a' or 'b' when dev and eval agree, else 'none'. It replicates when generator seeds 0, 1 and 2 give the same finding and it is not 'none'. Main question: guidance on flamingo. Still descriptive: 2 to 4 aviaries per split, and three generator seeds.",
+ "code": {
+  "run.py": "6dc27a6c2c22b68c555118e2934aa62d36b54e4f0f63c5ac06b5e6c4566e33ad",
+  "gen_twins.py": "6ec3b04d918d9c59c1fff4f6a4dad67eaed4d2c358d93e992e212b69c526c8f3",
+  "score.py": "13c957ad1474a1acff3f448d63e20ca68fc3fd18d18ab59a9c487f1d6f1b1452",
+  "seeds.py": "1fff19902a2257d4d6053eaa368cfa6df26e681dac9698f25b579a50a18dca91",
+  "score_seeds.py": "e9c2597b8b6a6e157a4076f06393b77596b653b6ff2f675e03aae822486b6a2e",
+  "mbg2.py": "b6b611d51bbf7244f8f4d499f8aff0ecfd45867a2a4cca635be63415fd9b4d8a",
+  "score_mbg2.py": "a8873eafc9e005a36cfcd15354cf3db6f7b6fac87f36657afb9d44610748e8a9"
+ },
+ "inputs": {
+  "prereg.json": "a6bb9cd6301c32e9e592466888bb3382c699ff11746d4f223951bada4a735f5d",
+  "prereg_seeds.json": "a90865036a48c43e60efe625a61b1849a3a53dc04937dfd38f15f758c1daeede",
+  "results/seeds/runs.csv": "8d683e9b442c7966fb2e1fbaa964212d2366f48b65098d02361985c46e3e6dc0"
+ }
+}

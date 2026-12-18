@@ -1,0 +1,79 @@
+{
+  "id": "WP-GV-01",
+  "title": "Griffin-Lim gegen neuronalen Vocoder fuer die Zwillinge des Zaehlers (Forschungsfrage 2, Abschnitt 6.6)",
+  "frozen": "2026-11-25, before the first twin is rendered and before any counter is trained",
+  "status": "The question arose after the results of rounds 2 and 3 were known (post hoc). Only this run, its contrasts and its rule are fixed in advance.",
+  "question": "Do counters trained on generated calls get a lower population error when the twins are rendered with a neural vocoder instead of Griffin-Lim (64 iterations)?",
+
+  "fixed": {
+    "species": "flamingo",
+    "generator": "multibudget, guidance g = 1 (multibudget_s<k>_g1)",
+    "generator_seeds": [0, 1, 2],
+    "counter_seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "vocoders": {
+      "gl64": "fast Griffin-Lim, 64 iterations, as rounds 2 and 3 (data_gen/spec.py griffin_lim via data_gen/vocode.py renderer('gl64'))",
+      "vocos": "data_gen/work/vocoder/vocos/best.pt, the Vocos model of section 6.6 (versions +vocos)",
+      "bigvganft": "BigVGAN-v2, fine-tuned on the real training calls (data_gen/vocoder_bigvgan.py, versions +bigvganft)"
+    },
+    "twins": "One generated call per training-call position, conditions from the round-2/3 pools (synthaug_mb/pools/flamingo for k = 0, synthaug_gen/multibudget_s<k>_g1/pools/flamingo for k = 1, 2). The spectrograms are regenerated with learned() and the same fixed starting noise per position, saved once, and every vocoder renders exactly these saved spectrograms (batch 32, as gen_twins.py). Post-processing as gen_twins.py: trim to the call duration with 160-sample fades and RMS normalisation to REF_RMS, 32 kHz.",
+    "pool_and_clips": "Only the twin audio files are replaced. Call ids, order, recording ids, pool size, the B/C swap set (pools.py write_arms, seed 0) and the clip recipe (r1_yang_crnn/scripts/build_synthetic.py) are unchanged, so every clip has the same backgrounds, interferers, gains and onsets as in rounds 2/3 (build.py check()). Validation clips come from the same recipe as in rounds 2/3.",
+    "training": "approaches/mix/synthaug_new/train.py with r1_yang_crnn/crnn.py, max 200 epochs, settings of table 6.1, unchanged",
+    "inference": "approaches/mix/synthaug_new/infer.py run(): first 2.75 s of every file of dev_aviary_2, _4, _5, _6 and eval_aviary_4, _8, batch 256",
+    "estimator": "approaches/ablation s2_aviary.py / s3_estimate.py as rebuilt in results/_pruefung/recompute_round2_rules.py: per counter the p99 of the per-clip counts per aviary, rate = mean of feature / population over the calibration aviaries, dev leave-one-out, eval with all four dev aviaries, prediction max(round(feature / rate), 0)",
+    "cells": {
+      "main": ["crnn", "tail", "plain"],
+      "side": ["crnn", "tail"],
+      "note": "main = reference cell (counter, p99, rate per bird, no flock factor); side = with flock factor (1 + flock_index * positive_audio_fraction^2), reported next to it only"
+    }
+  },
+
+  "variants": {
+    "mb0_gl64": "generator seed 0, Griffin-Lim re-rendered, arm C: control for retraining noise",
+    "mb0_vocos": "generator seed 0, Vocos, arms C and B",
+    "mb0_bigvganft": "generator seed 0, BigVGAN-FT, arms C and B",
+    "mb1_vocos": "generator seed 1, Vocos, arm C",
+    "mb1_bigvganft": "generator seed 1, BigVGAN-FT, arm C",
+    "mb2_vocos": "generator seed 2, Vocos, arm C",
+    "mb2_bigvganft": "generator seed 2, BigVGAN-FT, arm C"
+  },
+  "references": {
+    "gl_C_k0": "existing counters: data/mix/synthaug_mb/models/flamingo_C_seed0-2 and data/mix/synthaug_gen/multibudget_s0_g1/models/flamingo_C_seed3-9 (dev-LOO 18.18, eval 27.45)",
+    "gl_C_k1": "data/mix/synthaug_gen/multibudget_s1_g1/models/flamingo_C_seed0-9 (13.95 / 27.35)",
+    "gl_C_k2": "data/mix/synthaug_gen/multibudget_s2_g1/models/flamingo_C_seed0-9 (16.43 / 29.70)",
+    "gl_B_k0": "data/mix/synthaug_mb/models/flamingo_B_seed0-9",
+    "real_A": "data/mix/synthaug/models/flamingo_A_seed0-9 (23.00 / 27.20)"
+  },
+
+  "rule": "Contrast a vs b on one split: a is better when its mean MAE over the paired counter seeds is lower AND it is strictly lower on more than half of the paired seeds (synthaug_gen/score.py). Finding 'a' or 'b' when dev-LOO and eval agree, otherwise 'none' (synthaug_gen/score_seeds.py). Replicated over generator seeds when all three generator seeds give the same finding and it is not 'none'. Main cell only.",
+
+  "contrasts": {
+    "primary": {
+      "P1": ["mb0_vocos/C", "gl_C_k0"],
+      "P2": ["mb0_vocos/C", "real_A"]
+    },
+    "secondary": {
+      "S1": ["mb0_bigvganft/C", "gl_C_k0"],
+      "S2": ["mb0_bigvganft/C", "real_A"],
+      "S3": ["mb0_vocos/B", "gl_B_k0"],
+      "S4": ["mb0_bigvganft/B", "gl_B_k0"],
+      "R1": "P1 for generator seeds 1 and 2 (mb<k>_vocos/C vs gl_C_k<k>): replicated or not",
+      "R2": "S1 for generator seeds 1 and 2 (mb<k>_bigvganft/C vs gl_C_k<k>): replicated or not"
+    },
+    "control": {
+      "K1": ["mb0_gl64/C", "gl_C_k0"],
+      "K1_expectation": "finding 'none'; the size of its paired differences is the retraining noise against which P1 and S1 are read"
+    }
+  },
+
+  "report": "For every contrast and split: mean MAE of both sides, mean paired difference a - b with 95 % t-interval (t 0.975, 9 degrees of freedom), seeds where a is better / worse, verdict by the rule. Side cell: the same numbers, no verdict. Nothing else is tested.",
+
+  "gates_before_training": {
+    "G1": "mb0_gl64 re-rendered twins reproduce the round-2 twin files (data/mix/synthaug_mb/pools/flamingo/gen): max abs sample difference <= 1e-4 on every file. Otherwise the regenerated spectrograms are not the round-2 calls and nothing is trained.",
+    "G2": "every rendered twin finite, RMS equal to REF_RMS within 1 %, duration as its condition",
+    "G3": "every new clip set equals arm A of WP-G-10 in split, path, count, interferers, background and pool sizes (build.py check())"
+  },
+
+  "machines": "Counters of mb0_gl64, mb0_vocos and both B variants train on the PC, like the Griffin-Lim counters of rounds 2/3; the counters of mb0_bigvganft/C and of generator seeds 1, 2 train on the university cluster (A100). Inference and scoring on the PC.",
+
+  "deviations": []
+}

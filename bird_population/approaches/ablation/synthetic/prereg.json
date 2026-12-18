@@ -1,0 +1,85 @@
+{
+ "wp": "WP-A-01",
+ "created": "2026-11-04",
+ "note": "Written before any v5 scene exists. Never edited afterwards; prereg.sha256 holds this file's hash and every result of WP-A-02/03/04 checks it.",
+ "scene_set": {
+  "primary": {
+   "tag": "v5",
+   "calls": "full_s0_g1: per-species flow-matching models of data_gen (WP-E), seed 0, guidance 1, Griffin-Lim",
+   "why": "Three reasons, numbers from data_gen/results/. (1) Coverage: PERCH recall flamingo 0.70 (multi_g2 0.49), hadada 0.62 (0.45), quelea 0.52 (0.09); individuals of a scene should differ, and full g1 is the most varied source (prdc.csv). (2) No leakage: the mixture's real calls come from the pool the reference counters were trained on, which would flatter exactly the switch under test (crnn, H3); generated calls have no such shortcut, memorisation.csv shows no copies (share above 0.95 similarity to the nearest training call is 0 for all three species; median similarity within 0.05 of a real held-out call's). (3) The number of individuals is not limited by recordings (quelea: 42). Known cost: ARIA hears full g1 less often than real calls (flamingo 0.36 vs 0.41, quelea 0.15 vs 0.30, detector.csv); hence the counter-check."
+  },
+  "counter_check": {
+   "tag": "v5mix",
+   "calls": "the same scenes with half of the call positions replaced by a real train-split call of the same call type and nearby voice (1:1 as G-10)",
+   "scope": "flamingo only, repetition 1 of the grid (24 dev + 24 eval aviaries), same seeds as primary; a full second set would double 190 GB and about 10 h of GPU for a check that only has to show the direction",
+   "reading": "H1-H3 rerun with identical rules. The primary set decides. If the counter-check disagrees, a confirmed hypothesis is reported as confirmed only for generated calls."
+  },
+  "grid": {
+   "flamingo": {"n": [5, 8, 11, 15, 25, 52, 107, 161], "activity": [0.25, 0.5, 1.0], "repetitions": 2, "splits": ["dev", "eval"]},
+   "quelea": {"n": [30, 61, 100, 153], "activity": [0.25, 0.5, 1.0], "repetitions": 1, "splits": ["dev", "eval"]},
+   "hadada": {"n": [2, 4, 6, 8], "activity": [0.25, 0.5, 1.0], "repetitions": 1, "splits": ["dev", "eval"]},
+   "activity": "a site factor, exact and crossed with N, so it is uncorrelated with N by construction",
+   "occupancy_rule": "fitted in WP-A-02 step 1 on the real dev aviaries only; eval_aviary_4 is not used for the fit"
+  }
+ },
+ "common": {
+  "unit": "aviary. Seeds are not resampled; counter noise is handled by the seed rule below.",
+  "test_rows": "eval aviaries of the set. Dev aviaries calibrate the rate and feed the sim-to-real check only.",
+  "pipeline": "approaches/ablation stages 1-4 unchanged: one rate per individual on the calibration aviaries, prediction max(round(feature / rate), 0), CRNN = median over seeds 0-2 of new_approach/models.",
+  "measure": "delta = mean over aviaries of |error of B| - |error of A|, in birds. Negative = B better.",
+  "bootstrap": {"kind": "paired over aviaries", "resamples": 10000, "seed": 20261104, "interval": "percentile, two-sided 98.75 %"},
+  "alpha": "0.05 / 4: Bonferroni over the four primary tests (H1 at contrast >= 2x, H2, H3, H4 on flamingo). Same interval everywhere for simplicity.",
+  "minimal_effect": "10 % of the comparator's MAE (of its mean SD for H4). Effects of interest are larger: Monte-Carlo tail vs mean at contrast 2x is -31 % (when_tail_wins.py), the real flock gain on 10 seeds -52 %. A gain below 10 % would not change any recommendation.",
+  "seed_rule": "A 'confirmed' needs the same sign of delta for counter seeds 0, 1 and 2 taken alone, because one flamingo seed moves real eval by 4-6 MAE (WP-K-107) and the aviary bootstrap cannot see that. Otherwise the verdict is 'undecided'.",
+  "verdicts": {
+   "confirmed": "interval upper bound < 0 and |delta| >= minimal effect and the seed rule holds",
+   "refuted": "interval lower bound > 0 (the wrong way), or lower bound > -minimal effect (a relevant gain is excluded)",
+   "undecided": "everything else",
+   "not_testable": "the hypothesis' precondition failed"
+  },
+  "species": "A verdict per species. Flamingo (48 eval aviaries) is the primary statement; quelea and hadada (12 eval aviaries each) are secondary and marked as low power."
+ },
+ "sim_to_real": {
+  "when": "Before any hypothesis is read; its task runs first and hypotheses.csv carries its result whatever the direction.",
+  "data": "dev aviaries of the set, leave-one-out, flamingo, all 16 cells, effects as in effects.py",
+  "criteria": {
+   "crnn_x_tail": "interaction on the dev error below zero, 95 % bootstrap interval over aviaries below zero. Real dev value -37.9 (results/interactions.csv).",
+   "days": "|main effect of days| <= 10 % of the mean dev MAE over the 16 cells. Real dev value -0.53 at a mean of about 30."
+  },
+  "if_failed": "The set is no test bench for the real switches. Hypotheses are still computed and reported, with usable = false; they then neither confirm nor refute anything about the real system."
+ },
+ "hypotheses": {
+  "H1": {
+   "claim": "The tail beats the mean when aviaries differ in calling activity by >= 2x, and not at equal activity.",
+   "compare": {"A": "crnn+plain", "B": "crnn+tail+plain"},
+   "design": "Sub-experiments by the set of activity levels, rate fitted on the dev aviaries of the subset, tested on its eval aviaries: contrast 1x = {0.25}, {0.5}, {1.0}; 2x = {0.25, 0.5}, {0.5, 1.0}; 4x = {0.25, 1.0}. An aviary in two subsets of one contrast contributes the mean of its deltas.",
+   "confirmed": "'confirmed' at contrast 2x and at 4x, and at 1x not (upper bound < 0 and |delta| >= minimal effect).",
+   "refuted": "'refuted' at 2x or at 4x, or the tail wins at 1x by the same criterion (then the condition is wrong even if the tail is good).",
+   "why": "Prediction of when_tail_wins.py: crossover near 2x; v3 confirmed it only at exactly 4x and only with one set of aviaries."
+  },
+  "H2": {
+   "claim": "The occupancy/flock factor lowers the error at small N when occupancy falls with N.",
+   "compare": {"A": "crnn+tail+plain", "B": "crnn+tail"},
+   "design": "Rate from all dev aviaries. Test rows: eval aviaries with N <= 15 (24 flamingo aviaries). N >= 52 and the flat-occupancy sets v3/v4 are reported as controls, without a verdict.",
+   "precondition": "Over dev and eval: Spearman(occupancy, N) >= 0.5 within each activity level, and at activity 1.0 mean occupancy(N >= 52) - mean occupancy(N <= 15) >= 0.15. Real gap: 0.66-0.83 against 0.47 at N = 11. If this fails: not_testable.",
+   "species": "flamingo only; quelea has no factor and the ibis 'plain' switch is another mechanism",
+   "why": "Mechanism behind eval_aviary_4; v3/v4 cannot test it (occupancy flat in N)."
+  },
+  "H3": {
+   "claim": "CRNN and tail only work together.",
+   "measure": "Per eval aviary I = [e(crnn+tail) - e(crnn)] - [e(tail) - e(baseline)], each term the mean over the four settings of days and plain (as effects.py). Mean over aviaries, comparator MAE = the baseline cells.",
+   "confirmed": "'confirmed' for I < 0, and the crnn+tail cells have a lower MAE than the crnn cells and than the tail cells.",
+   "refuted": "'refuted' for I.",
+   "why": "Real interaction -37.9 on dev and -21.4 on eval, seen with both known."
+  },
+  "H4": {
+   "claim": "Counters trained with half generated calls spread less over seeds than counters trained on real calls.",
+   "counters": "G-10: data/mix/synthaug/models/flamingo_{A,B}_seed{0..9} (A real, B half generated), no new training",
+   "measure": "Inferred on flamingo repetition 1 of v5 (24 dev, 24 eval aviaries), crnn+tail+plain. Per seed a rate from the dev aviaries and a prediction per eval aviary; per aviary and arm SD_i = SD of the predictions over 10 seeds. delta = mean over eval aviaries of SD_B,i - SD_A,i.",
+   "confirmed": "as common.verdicts, seed rule not applicable, minimal effect 10 % of mean SD_A",
+   "refuted": "as common.verdicts",
+   "secondary": "Descriptive only: the same SD on the real flamingo aviaries (G-10 already showed dev 7.0 vs 4.6 against the claim, eval 4.0 vs 12.4 for it, so real data cannot confirm anything here), and the 3-seed clip-MAE spread of WP-F-04.",
+   "why": "New scenes are the first data this claim has not been seen on, and they have many aviaries."
+  }
+ }
+}

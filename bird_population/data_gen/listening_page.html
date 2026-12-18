@@ -1,0 +1,211 @@
+<title>Vogelruf-Hörtest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one centred listening card; progress strip above it, rating controls stacked under the play button */
+:root {
+  --bg: #eef2f1; --surface: #ffffff; --ink: #14201e; --muted: #5a6a66; --line: #d3dcd9;
+  --accent: #1f6c86; --accent-ink: #ffffff; --accent-soft: #dcebf0; --warn: #8a5a00;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1615; --surface: #172120; --ink: #e3ebe8; --muted: #94a5a0; --line: #2b3836;
+  --accent: #5bb0ca; --accent-ink: #0b1414; --accent-soft: #1d3540; --warn: #e0b04f; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1615; --surface: #172120; --ink: #e3ebe8; --muted: #94a5a0; --line: #2b3836;
+  --accent: #5bb0ca; --accent-ink: #0b1414; --accent-soft: #1d3540; --warn: #e0b04f; color-scheme: dark }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 48px; }
+main { max-width: 640px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font: 700 1.7rem/1.15 var(--display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font: 600 1.15rem/1.3 var(--display); margin: 0; }
+p { margin: 0; max-width: 62ch; }
+.eyebrow { font: 500 0.72rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; display: grid; gap: 18px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 18px; font: 0.86rem var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.progress { display: grid; gap: 6px; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
+.count { font: 500 0.9rem var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); display: flex; justify-content: space-between; }
+.play { display: flex; align-items: center; gap: 16px; }
+.playbtn { width: 72px; height: 72px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer; display: grid; place-items: center; flex: none; }
+.playbtn svg { width: 28px; height: 28px; fill: currentColor; }
+.playbtn:disabled { opacity: .5; cursor: default; }
+.playmeta { display: grid; gap: 2px; min-width: 0; }
+.playmeta b { font: 600 1.05rem var(--display); }
+.playmeta span { font: 0.85rem var(--mono); color: var(--muted); }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; }
+legend { font-weight: 600; padding: 0; margin-bottom: 10px; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.opt { position: relative; }
+.opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.opt span { display: grid; place-items: center; text-align: center; min-height: 48px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-weight: 600; transition: background .12s, border-color .12s; }
+.opt small { display: block; font-weight: 400; font-size: 0.72rem; color: var(--muted); }
+.opt input:checked + span { background: var(--accent-soft); border-color: var(--accent); }
+.opt input:focus-visible + span, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.btn { font: 600 1rem var(--body); padding: 12px 22px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: default; }
+.note { font-size: 0.9rem; color: var(--muted); }
+.note.warn { color: var(--warn); }
+ol.steps { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+textarea { width: 100%; min-height: 120px; font: 0.8rem var(--mono); background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px; box-sizing: border-box; }
+@media (max-width: 420px) { .scale { gap: 5px; } .opt span { min-height: 44px; padding: 6px 2px; } .card { padding: 18px; } }
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+</style>
+
+<main>
+  <header style="display:grid;gap:8px">
+    <span class="eyebrow">Masterarbeit · synthetische Vogelrufe</span>
+    <h1>Vogelruf-Hörtest</h1>
+  </header>
+
+  <section class="card" id="intro">
+    <p>Du hörst kurze Rufe von vier Vogelarten. Manche sind echte Aufnahmen aus Xeno-Canto, andere wurden von einem Modell
+      erzeugt. Entscheide bei jedem Ruf, ob er für dich echt klingt, und bewerte, wie natürlich er klingt.</p>
+    <ol class="steps">
+      <li>Ruf abspielen, so oft du willst.</li>
+      <li>„Echt“ oder „synthetisch“ wählen.</li>
+      <li>Natürlichkeit von 1 (klar künstlich) bis 5 (völlig natürlich) vergeben.</li>
+    </ol>
+    <div class="facts"><span id="nTrials">– Rufe</span><span>etwa 10 Minuten</span><span>32 kHz</span><span>Kopfhörer empfohlen</span></div>
+    <p class="note" id="saveNote">Antworten werden nach jedem Ruf gespeichert. Du kannst jederzeit aufhören und später weitermachen.</p>
+    <div class="row"><button class="btn" id="start" type="button">Hörtest starten</button><span class="note" id="resume"></span></div>
+  </section>
+
+  <section class="card" id="trial" hidden>
+    <div class="progress">
+      <div class="count"><span id="pos">Ruf 1 von –</span><span id="pct">0 %</span></div>
+      <div class="bar"><i id="barFill"></i></div>
+    </div>
+    <div class="play">
+      <button class="playbtn" id="play" type="button" aria-label="Ruf abspielen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+      <div class="playmeta"><b id="playLabel">Abspielen</b><span id="dur">Dauer – s</span></div>
+    </div>
+    <audio id="audio" preload="auto"></audio>
+    <fieldset>
+      <legend>Klingt dieser Ruf echt oder synthetisch?</legend>
+      <div class="choices">
+        <label class="opt"><input type="radio" name="verdict" id="v-real" value="real"><span>Echt</span></label>
+        <label class="opt"><input type="radio" name="verdict" id="v-syn" value="synthetic"><span>Synthetisch</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Wie natürlich klingt er?</legend>
+      <div class="scale">
+        <label class="opt"><input type="radio" name="nat" id="n1" value="1"><span>1<small>künstlich</small></span></label>
+        <label class="opt"><input type="radio" name="nat" id="n2" value="2"><span>2</span></label>
+        <label class="opt"><input type="radio" name="nat" id="n3" value="3"><span>3</span></label>
+        <label class="opt"><input type="radio" name="nat" id="n4" value="4"><span>4</span></label>
+        <label class="opt"><input type="radio" name="nat" id="n5" value="5"><span>5<small>natürlich</small></span></label>
+      </div>
+    </fieldset>
+    <div class="row"><span class="note" id="hint">Erst abspielen, dann bewerten.</span><button class="btn" id="next" type="button" disabled>Weiter</button></div>
+  </section>
+
+  <section class="card" id="done" hidden>
+    <h2>Danke, du bist fertig.</h2>
+    <p id="doneText">Alle Antworten sind gespeichert. Die Auswertung kommt in die Masterarbeit.</p>
+    <div id="fallback" hidden style="display:grid;gap:10px">
+      <p class="note warn">Die Antworten konnten hier nicht gespeichert werden. Kopiere sie bitte und schick sie zurück.</p>
+      <textarea id="dump" readonly></textarea>
+      <div class="row"><button class="btn ghost" id="copy" type="button">Antworten kopieren</button><span class="note" id="copied"></span></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const TRIALS = /*TRIALS*/[];
+const $ = (id) => document.getElementById(id);
+let order = [], idx = 0, played = false, t0 = 0, uid = null, db = null, saved = {}, local = [];
+
+function seeded(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+function hash(str) { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
+function shuffle(arr, seed) { const r = seeded(seed), a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function localKey() { try { let k = localStorage.getItem("hoertest-seed"); if (!k) { k = String(Math.random()).slice(2); localStorage.setItem("hoertest-seed", k); } return k; } catch { return "anon"; } }
+function fmt(s) { return s.toFixed(2).replace(".", ",") + " s"; }
+
+$("nTrials").textContent = TRIALS.length + " Rufe";
+
+async function connect() {
+  try {
+    const user = await window.claude?.use("user");
+    db = await window.claude?.use("db");
+    uid = user ? await user.id() : null;
+    if (!db || !uid) { db = null; return; }
+    const snap = await db.collection("responses").where("user", "==", uid).get();
+    snap.docs.forEach((d) => { const v = d.data(); if (v && v.trial) saved[v.trial] = v; });
+  } catch { db = null; }
+}
+
+function render() {
+  const t = TRIALS[order[idx]];
+  $("pos").textContent = `Ruf ${idx + 1} von ${order.length}`;
+  const p = Math.round((idx / order.length) * 100);
+  $("pct").textContent = p + " %"; $("barFill").style.width = p + "%";
+  $("dur").textContent = "Dauer " + fmt(t.dur);
+  $("audio").src = t.file;
+  played = false; $("playLabel").textContent = "Abspielen";
+  document.querySelectorAll('input[name="verdict"], input[name="nat"]').forEach((i) => (i.checked = false));
+  $("hint").textContent = "Erst abspielen, dann bewerten.";
+  update();
+}
+function update() {
+  const v = document.querySelector('input[name="verdict"]:checked'), n = document.querySelector('input[name="nat"]:checked');
+  $("next").disabled = !(played && v && n);
+  if (played) $("hint").textContent = v && n ? "" : "Beide Fragen beantworten.";
+}
+
+$("play").addEventListener("click", () => {
+  const a = $("audio"); a.currentTime = 0;
+  a.play().then(() => { if (!played) t0 = performance.now(); played = true; $("playLabel").textContent = "Nochmal abspielen"; update(); })
+    .catch(() => { $("hint").textContent = "Der Ruf ließ sich nicht abspielen. Bitte noch einmal tippen."; });
+});
+document.querySelectorAll('input[name="verdict"], input[name="nat"]').forEach((i) => i.addEventListener("change", update));
+
+$("next").addEventListener("click", async () => {
+  const t = TRIALS[order[idx]];
+  const rec = { trial: t.id, verdict: document.querySelector('input[name="verdict"]:checked').value,
+                naturalness: Number(document.querySelector('input[name="nat"]:checked').value),
+                ms: Math.round(performance.now() - t0), position: idx + 1, at: new Date().toISOString(), user: uid || "local" };
+  $("next").disabled = true;
+  if (db) {
+    try { await db.collection("responses").doc(`${uid}_${t.id}`).set(rec); }
+    catch { db = null; $("saveNote").textContent = ""; }
+  }
+  local.push(rec); saved[t.id] = rec;
+  idx += 1;
+  if (idx >= order.length) finish(); else render();
+});
+
+function finish() {
+  $("trial").hidden = true; $("done").hidden = false;
+  if (!db) {
+    $("doneText").textContent = `${local.length} Antworten gegeben.`;
+    $("fallback").hidden = false; $("dump").value = JSON.stringify(local);
+  }
+}
+$("copy").addEventListener("click", () => {
+  navigator.clipboard.writeText($("dump").value).then(() => ($("copied").textContent = "Kopiert."))
+    .catch(() => { $("dump").select(); $("copied").textContent = "Text ist markiert, bitte mit Strg+C kopieren."; });
+});
+
+$("start").addEventListener("click", () => {
+  order = shuffle(TRIALS.map((_, i) => i), hash(uid || localKey())).filter((i) => !saved[TRIALS[i].id]);
+  if (!order.length) { $("intro").hidden = true; finish(); return; }
+  $("intro").hidden = true; $("trial").hidden = false; idx = 0; render();
+});
+
+connect().then(() => {
+  const n = Object.keys(saved).length;
+  if (!db) $("saveNote").textContent = "Speichern ist in dieser Ansicht nicht verfügbar. Am Ende bekommst du die Antworten zum Kopieren.";
+  if (n && n < TRIALS.length) { $("resume").textContent = `${n} von ${TRIALS.length} Rufen schon bewertet.`; $("start").textContent = "Weitermachen"; }
+  if (n >= TRIALS.length && TRIALS.length) { $("resume").textContent = "Du hast alle Rufe bewertet."; }
+});
+</script>

@@ -1,0 +1,81 @@
+{
+  "approach": "approaches/scripts_tmp_results",
+  "name": "value_check",
+  "date": "2026-10-08T10:35:57",
+  "files": {
+    "value_check.py": "dc5766eebab31682339853330628ece223212c01afebf51463c59702b90e945f"
+  },
+  "meta": {},
+  "reason": "Pfadumzug 2026-10-08: custom_1/3/5/7/8, crnn_r1, combination, combined, diarization_try, experiments nach approaches/archived/; Schl\u00fcssel auf das neue Layout umgerechnet, in den Dateien nur Pfadzeilen",
+  "eval_runs": [],
+  "history": [
+    {
+      "approach": "approaches",
+      "name": "value_check",
+      "date": "2026-10-06T18:21:36",
+      "files": {
+        "value_check.py": "83d458b413a545cf28d097edfc90d79063b6c77614662ab907694480f8155f42"
+      },
+      "meta": {
+        "wp": "WP-R-02",
+        "prereg": "criteria M1-M4 in the WP file, 2026-10-06 18:17",
+        "eval": "post-hoc robustness check of frozen methods"
+      },
+      "reason": null,
+      "eval_runs": [
+        "2026-10-06T18:21:45"
+      ]
+    },
+    {
+      "approach": "approaches",
+      "name": "value_check",
+      "date": "2026-10-06T18:22:04",
+      "files": {
+        "value_check.py": "6a310ad0ab0f2a541d90590f08fcb92c55143418e82ed8c75415bb05ee685161"
+      },
+      "meta": {
+        "wp": "WP-R-02",
+        "prereg": "criteria M1-M4 in the WP file, 2026-10-06 18:17"
+      },
+      "reason": "custom_5 freeze record lists custom_1/count.py, changed after its eval by WP-K-108; value_check does not use count.py, the identity assert stays binding. No result was computed before this re-freeze (first seeds run aborted at the check).",
+      "eval_runs": [
+        "2026-10-06T18:22:05"
+      ]
+    },
+    {
+      "approach": "approaches",
+      "name": "value_check",
+      "date": "2026-10-06T18:23:10",
+      "files": {
+        "value_check.py": "7f9d31908381a4508bc5fd7b799207309d199fae60de0f7fc485f6b620ed665d"
+      },
+      "meta": {},
+      "reason": "crash fix: ibis has counter seeds 0-4 only (species argument); the aborted run wrote no output, prediction rules unchanged.",
+      "eval_runs": [
+        "2026-10-06T18:23:11"
+      ]
+    },
+    {
+      "approach": "approaches",
+      "name": "value_check",
+      "date": "2026-10-06T18:24:54",
+      "files": {
+        "value_check.py": "c0c582dc633e0e2c53a08f5a93e8a4bbbf4a12472b9130dfe7a24b1b814ff6a3"
+      },
+      "meta": {},
+      "reason": "report step only (custom_5 ibis inherits new_approach rows, M2 seed counts, fallback rows labelled 'kein eigener Beitrag'); seeds output unchanged, not rerun.",
+      "eval_runs": []
+    },
+    {
+      "approach": "approaches/scripts_tmp_results",
+      "name": "value_check",
+      "date": "2026-10-06T19:30:57",
+      "files": {
+        "value_check.py": "e3c78247b0c78dceacd194c6f1eb79d9bb6fab99ac14d970764ef071b5db446d"
+      },
+      "meta": {},
+      "reason": "Pfadumzug 2026-10-06: custom_2/4/6/9/10/11 nach approaches/archived/, lose Skripte nach approaches/scripts_tmp_results/; in den Dateien nur Pfadzeilen ge\u00e4ndert (Diff gegen c33246c gepr\u00fcft). Dateien, die schon vor dem Umzug abwichen, behalten ihre alte Pr\u00fcfsumme.",
+      "eval_runs": []
+    }
+  ]
+}

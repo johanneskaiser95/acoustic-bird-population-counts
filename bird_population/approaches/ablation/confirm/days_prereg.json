@@ -1,0 +1,10 @@
+{
+ "rule": {
+  "comparison": "|day prediction - N| with factor 1 + FI * occ_day^2 vs without, on the CRNN p99 of the day",
+  "rate": "mean over the calibration aviaries of (aviary feature / N); dev days: the other dev aviaries, eval days: all dev aviaries",
+  "test": "Wilcoxon signed rank over days, two-sided, separately on dev (11 days) and eval (16 days)",
+  "criterion": "factor better: median difference < 0 and p < 0.05, on dev and on eval"
+ },
+ "frozen": "2026-11-04T01:22:21",
+ "code_sha256": "af43266b8bf804e4843c4d21beaa35750e31d789a91ff0e9116c5d39fc727b6d"
+}

@@ -1,0 +1,12 @@
+{
+ "created": "2026-11-08T16:46:17",
+ "wp": "WP-F-14",
+ "question": "do the WP-F-13 findings hold for the generators trained from seeds 1 and 2? All twins of WP-F-13 came from generator seed 0.",
+ "design": "WP-F-13 unchanged for multi_g1, multi_g2, full_g1, multibudget_g1 at generator seeds 1 and 2; counter seeds flamingo 0-9, quelea and ibis 0-2; nothing reused from WP-F-12",
+ "contrasts": "the five of prereg.json, with _s0_ replaced by _s1_ and _s2_; real and cfm_g2 stay",
+ "rule": "per generator seed the WP-F-13 rule. A finding is 'a' or 'b' when dev and eval agree, else 'none'. It replicates when generator seeds 0, 1 and 2 give the same finding and it is not 'none'. Main question: guidance on flamingo. Still descriptive: 2 to 4 aviaries per split, and three generator seeds.",
+ "code": {
+  "seeds.py": "1fff19902a2257d4d6053eaa368cfa6df26e681dac9698f25b579a50a18dca91",
+  "score_seeds.py": "e9c2597b8b6a6e157a4076f06393b77596b653b6ff2f675e03aae822486b6a2e"
+ }
+}

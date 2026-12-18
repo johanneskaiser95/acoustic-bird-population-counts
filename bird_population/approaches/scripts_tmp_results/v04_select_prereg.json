@@ -1,0 +1,960 @@
+{
+  "approach": "approaches/scripts_tmp_results",
+  "name": null,
+  "date": "2026-10-08T10:35:57",
+  "files": {
+    "v04_select.py": "db2c8999437d2ac5b7c0744d83f4a588a5fac6aeff858b9df67a5c6504b603ce"
+  },
+  "meta": {
+    "rule": "candidate   summary.yaml main_variant: its seed-free rows, else the WP-V-07 all-seed ensemble '<main>_ens<n>', else\n              the frozen eval seed (custom_1: 1); a candidate needs every dev and eval target row of the species.\n  v04_ivw     log space, because the intervals are multiplicative (custom_7 quelea [21; 720] around 152):\n              sigma = ln(hi95 / lo95) / 3.92, weight 1 / sigma^2 on ln(pred); only closed intervals (lo95 > 0, hi95\n              finite) carry a variance, custom_4's open ones drop out row by row.\n  selection   smallest species dev-LOO MAE; tie -> the reference if it is tied, else smaller 8-row dev-LOO, else name.\n  nested      per species and held-out dev aviary, the same rule on the other rows (selection effect only: the\n              components' own LOO rates still saw the held-out aviary).\n  consistent  sensitivity, same rule without candidates whose dev rows come from another pipeline run than their\n              eval rows (r2 main: dev-LOO on the authors' detector features, eval from our run of Leon's settings).",
+    "inconsistent": {
+      "r2_leon_stochastic_ratio": "dev-LOO aus den Detektor-Merkmalen der Autoren, Eval aus eigenem Lauf mit Leons Einstellungen"
+    },
+    "dev_table": [
+      {
+        "approach": "baseline",
+        "source": "baseline \u00b7 main",
+        "Greater flamingo": 27.0,
+        "Red-billed quelea": 0.5,
+        "Hadada ibis": 0.0,
+        "all8": 13.625
+      },
+      {
+        "approach": "crnn_r1",
+        "source": "crnn_r1 \u00b7 1param_ens5",
+        "Greater flamingo": null,
+        "Red-billed quelea": 112.5,
+        "Hadada ibis": 0.0,
+        "all8": null
+      },
+      {
+        "approach": "custom_1",
+        "source": "custom_1 \u00b7 main",
+        "Greater flamingo": null,
+        "Red-billed quelea": null,
+        "Hadada ibis": 3.0,
+        "all8": null
+      },
+      {
+        "approach": "custom_11",
+        "source": "custom_11 \u00b7 main",
+        "Greater flamingo": 45.75,
+        "Red-billed quelea": 89.0,
+        "Hadada ibis": 0.5,
+        "all8": 45.25
+      },
+      {
+        "approach": "custom_2",
+        "source": "custom_2 \u00b7 select",
+        "Greater flamingo": 31.25,
+        "Red-billed quelea": 23.0,
+        "Hadada ibis": 0.0,
+        "all8": 21.375
+      },
+      {
+        "approach": "custom_3",
+        "source": "custom_3 \u00b7 C-b-G",
+        "Greater flamingo": 38.75,
+        "Red-billed quelea": 19.5,
+        "Hadada ibis": 1.5,
+        "all8": 24.625
+      },
+      {
+        "approach": "custom_4",
+        "source": "custom_4 \u00b7 M3",
+        "Greater flamingo": 407.0,
+        "Red-billed quelea": 275.5,
+        "Hadada ibis": 494.0,
+        "all8": 395.875
+      },
+      {
+        "approach": "custom_5",
+        "source": "custom_5 \u00b7 main",
+        "Greater flamingo": 14.25,
+        "Red-billed quelea": 0.5,
+        "Hadada ibis": 0.0,
+        "all8": 7.25
+      },
+      {
+        "approach": "custom_6",
+        "source": "custom_6 \u00b7 main",
+        "Greater flamingo": 55.75,
+        "Red-billed quelea": 31.0,
+        "Hadada ibis": 1.5,
+        "all8": 36.0
+      },
+      {
+        "approach": "custom_7",
+        "source": "custom_7 \u00b7 main",
+        "Greater flamingo": 17.25,
+        "Red-billed quelea": 0.5,
+        "Hadada ibis": 2.5,
+        "all8": 9.375
+      },
+      {
+        "approach": "custom_8",
+        "source": "custom_8 \u00b7 target_legal",
+        "Greater flamingo": 25.5,
+        "Red-billed quelea": 0.5,
+        "Hadada ibis": 0.0,
+        "all8": 12.875
+      },
+      {
+        "approach": "custom_9",
+        "source": "custom_9 \u00b7 main",
+        "Greater flamingo": 12.0,
+        "Red-billed quelea": 38.5,
+        "Hadada ibis": 3.5,
+        "all8": 16.5
+      },
+      {
+        "approach": "new_approach",
+        "source": "new_approach \u00b7 select",
+        "Greater flamingo": 18.25,
+        "Red-billed quelea": 0.5,
+        "Hadada ibis": 0.0,
+        "all8": 9.25
+      },
+      {
+        "approach": "r1_yang_crnn",
+        "source": "r1_yang_crnn \u00b7 v2_ens5",
+        "Greater flamingo": 91.0,
+        "Red-billed quelea": 0.5,
+        "Hadada ibis": 0.0,
+        "all8": 45.625
+      },
+      {
+        "approach": "r2_leon_stochastic_ratio",
+        "source": "r2_leon_stochastic_ratio \u00b7 S3 upstream-cal, leon-det",
+        "Greater flamingo": 4.5,
+        "Red-billed quelea": 0.5,
+        "Hadada ibis": 0.0,
+        "all8": 2.375
+      },
+      {
+        "approach": "r3_you_detector_ensemble",
+        "source": "r3_you_detector_ensemble \u00b7 stack191",
+        "Greater flamingo": null,
+        "Red-billed quelea": 0.5,
+        "Hadada ibis": 0.0,
+        "all8": null
+      },
+      {
+        "approach": "v04_ivw",
+        "source": "v04_ivw (custom_3 + custom_4 + custom_7)",
+        "Greater flamingo": 17.25,
+        "Red-billed quelea": 55.5,
+        "Hadada ibis": 2.5,
+        "all8": 23.125
+      }
+    ],
+    "selection": {
+      "Greater flamingo": {
+        "approach": "r2_leon_stochastic_ratio",
+        "source": "r2_leon_stochastic_ratio \u00b7 S3 upstream-cal, leon-det",
+        "dev_loo_mae": 4.5,
+        "runners_up": [
+          "custom_9 12.00",
+          "custom_5 14.25",
+          "v04_ivw 17.25"
+        ],
+        "nested": [
+          {
+            "held_out": "dev_aviary_2",
+            "chosen": "r2_leon_stochastic_ratio",
+            "abs_err": 1
+          },
+          {
+            "held_out": "dev_aviary_4",
+            "chosen": "custom_9",
+            "abs_err": 33
+          },
+          {
+            "held_out": "dev_aviary_5",
+            "chosen": "r2_leon_stochastic_ratio",
+            "abs_err": 8
+          },
+          {
+            "held_out": "dev_aviary_6",
+            "chosen": "r2_leon_stochastic_ratio",
+            "abs_err": 8
+          }
+        ],
+        "nested_mae": 12.5
+      },
+      "Red-billed quelea": {
+        "approach": "new_approach",
+        "source": "new_approach \u00b7 select",
+        "dev_loo_mae": 0.5,
+        "runners_up": [
+          "baseline 0.50",
+          "custom_5 0.50",
+          "custom_8 0.50"
+        ],
+        "nested": [
+          {
+            "held_out": "dev_aviary_1",
+            "chosen": "new_approach",
+            "abs_err": 1
+          },
+          {
+            "held_out": "dev_aviary_3",
+            "chosen": "new_approach",
+            "abs_err": 0
+          }
+        ],
+        "nested_mae": 0.5
+      },
+      "Hadada ibis": {
+        "approach": "new_approach",
+        "source": "new_approach \u00b7 select",
+        "dev_loo_mae": 0.0,
+        "runners_up": [
+          "baseline 0.00",
+          "crnn_r1 0.00",
+          "custom_5 0.00"
+        ],
+        "nested": [
+          {
+            "held_out": "dev_aviary_2",
+            "chosen": "new_approach",
+            "abs_err": 0
+          },
+          {
+            "held_out": "dev_aviary_4",
+            "chosen": "new_approach",
+            "abs_err": 0
+          }
+        ],
+        "nested_mae": 0.0
+      }
+    },
+    "selection_consistent": {
+      "Greater flamingo": {
+        "approach": "custom_9",
+        "source": "custom_9 \u00b7 main",
+        "dev_loo_mae": 12.0,
+        "runners_up": [
+          "custom_5 14.25",
+          "custom_7 17.25",
+          "v04_ivw 17.25"
+        ],
+        "nested": [
+          {
+            "held_out": "dev_aviary_2",
+            "chosen": "custom_9",
+            "abs_err": 6
+          },
+          {
+            "held_out": "dev_aviary_4",
+            "chosen": "custom_9",
+            "abs_err": 33
+          },
+          {
+            "held_out": "dev_aviary_5",
+            "chosen": "custom_5",
+            "abs_err": 18
+          },
+          {
+            "held_out": "dev_aviary_6",
+            "chosen": "custom_9",
+            "abs_err": 2
+          }
+        ],
+        "nested_mae": 14.75
+      },
+      "Red-billed quelea": {
+        "approach": "new_approach",
+        "source": "new_approach \u00b7 select",
+        "dev_loo_mae": 0.5,
+        "runners_up": [
+          "baseline 0.50",
+          "custom_5 0.50",
+          "custom_8 0.50"
+        ],
+        "nested": [
+          {
+            "held_out": "dev_aviary_1",
+            "chosen": "new_approach",
+            "abs_err": 1
+          },
+          {
+            "held_out": "dev_aviary_3",
+            "chosen": "new_approach",
+            "abs_err": 0
+          }
+        ],
+        "nested_mae": 0.5
+      },
+      "Hadada ibis": {
+        "approach": "new_approach",
+        "source": "new_approach \u00b7 select",
+        "dev_loo_mae": 0.0,
+        "runners_up": [
+          "baseline 0.00",
+          "crnn_r1 0.00",
+          "custom_5 0.00"
+        ],
+        "nested": [
+          {
+            "held_out": "dev_aviary_2",
+            "chosen": "new_approach",
+            "abs_err": 0
+          },
+          {
+            "held_out": "dev_aviary_4",
+            "chosen": "new_approach",
+            "abs_err": 0
+          }
+        ],
+        "nested_mae": 0.0
+      }
+    }
+  },
+  "reason": "Pfadumzug 2026-10-08: custom_1/3/5/7/8, crnn_r1, combination, combined, diarization_try, experiments nach approaches/archived/; Schl\u00fcssel auf das neue Layout umgerechnet, in den Dateien nur Pfadzeilen",
+  "eval_runs": [
+    "2026-09-30T13:31:24",
+    "2026-10-06T19:31:38",
+    "2026-10-06T19:32:17"
+  ],
+  "history": [
+    {
+      "approach": "approaches",
+      "name": null,
+      "date": "2026-09-30T13:31:18",
+      "files": {
+        "v04_select.py": "490a7db865107e0b82cf3fb57b265f35fb60d6182bf10b2b12566cd02eea46c4"
+      },
+      "meta": {
+        "rule": "candidate   summary.yaml main_variant: its seed-free rows, else the WP-V-07 all-seed ensemble '<main>_ens<n>', else\n              the frozen eval seed (custom_1: 1); a candidate needs every dev and eval target row of the species.\n  v04_ivw     log space, because the intervals are multiplicative (custom_7 quelea [21; 720] around 152):\n              sigma = ln(hi95 / lo95) / 3.92, weight 1 / sigma^2 on ln(pred); only closed intervals (lo95 > 0, hi95\n              finite) carry a variance, custom_4's open ones drop out row by row.\n  selection   smallest species dev-LOO MAE; tie -> the reference if it is tied, else smaller 8-row dev-LOO, else name.\n  nested      per species and held-out dev aviary, the same rule on the other rows (selection effect only: the\n              components' own LOO rates still saw the held-out aviary).\n  consistent  sensitivity, same rule without candidates whose dev rows come from another pipeline run than their\n              eval rows (r2 main: dev-LOO on the authors' detector features, eval from our run of Leon's settings).",
+        "inconsistent": {
+          "r2_leon_stochastic_ratio": "dev-LOO aus den Detektor-Merkmalen der Autoren, Eval aus eigenem Lauf mit Leons Einstellungen"
+        },
+        "dev_table": [
+          {
+            "approach": "baseline",
+            "source": "baseline \u00b7 main",
+            "Greater flamingo": 27.0,
+            "Red-billed quelea": 0.5,
+            "Hadada ibis": 0.0,
+            "all8": 13.625
+          },
+          {
+            "approach": "crnn_r1",
+            "source": "crnn_r1 \u00b7 1param_ens5",
+            "Greater flamingo": null,
+            "Red-billed quelea": 112.5,
+            "Hadada ibis": 0.0,
+            "all8": null
+          },
+          {
+            "approach": "custom_1",
+            "source": "custom_1 \u00b7 main",
+            "Greater flamingo": null,
+            "Red-billed quelea": null,
+            "Hadada ibis": 3.0,
+            "all8": null
+          },
+          {
+            "approach": "custom_11",
+            "source": "custom_11 \u00b7 main",
+            "Greater flamingo": 45.75,
+            "Red-billed quelea": 89.0,
+            "Hadada ibis": 0.5,
+            "all8": 45.25
+          },
+          {
+            "approach": "custom_2",
+            "source": "custom_2 \u00b7 select",
+            "Greater flamingo": 31.25,
+            "Red-billed quelea": 23.0,
+            "Hadada ibis": 0.0,
+            "all8": 21.375
+          },
+          {
+            "approach": "custom_3",
+            "source": "custom_3 \u00b7 C-b-G",
+            "Greater flamingo": 38.75,
+            "Red-billed quelea": 19.5,
+            "Hadada ibis": 1.5,
+            "all8": 24.625
+          },
+          {
+            "approach": "custom_4",
+            "source": "custom_4 \u00b7 M3",
+            "Greater flamingo": 407.0,
+            "Red-billed quelea": 275.5,
+            "Hadada ibis": 494.0,
+            "all8": 395.875
+          },
+          {
+            "approach": "custom_5",
+            "source": "custom_5 \u00b7 main",
+            "Greater flamingo": 14.25,
+            "Red-billed quelea": 0.5,
+            "Hadada ibis": 0.0,
+            "all8": 7.25
+          },
+          {
+            "approach": "custom_6",
+            "source": "custom_6 \u00b7 main",
+            "Greater flamingo": 55.75,
+            "Red-billed quelea": 31.0,
+            "Hadada ibis": 1.5,
+            "all8": 36.0
+          },
+          {
+            "approach": "custom_7",
+            "source": "custom_7 \u00b7 main",
+            "Greater flamingo": 17.25,
+            "Red-billed quelea": 0.5,
+            "Hadada ibis": 2.5,
+            "all8": 9.375
+          },
+          {
+            "approach": "custom_8",
+            "source": "custom_8 \u00b7 target_legal",
+            "Greater flamingo": 25.5,
+            "Red-billed quelea": 0.5,
+            "Hadada ibis": 0.0,
+            "all8": 12.875
+          },
+          {
+            "approach": "custom_9",
+            "source": "custom_9 \u00b7 main",
+            "Greater flamingo": 12.0,
+            "Red-billed quelea": 38.5,
+            "Hadada ibis": 3.5,
+            "all8": 16.5
+          },
+          {
+            "approach": "new_approach",
+            "source": "new_approach \u00b7 select",
+            "Greater flamingo": 18.25,
+            "Red-billed quelea": 0.5,
+            "Hadada ibis": 0.0,
+            "all8": 9.25
+          },
+          {
+            "approach": "r1_yang_crnn",
+            "source": "r1_yang_crnn \u00b7 v2_ens5",
+            "Greater flamingo": 91.0,
+            "Red-billed quelea": 0.5,
+            "Hadada ibis": 0.0,
+            "all8": 45.625
+          },
+          {
+            "approach": "r2_leon_stochastic_ratio",
+            "source": "r2_leon_stochastic_ratio \u00b7 S3 upstream-cal, leon-det",
+            "Greater flamingo": 4.5,
+            "Red-billed quelea": 0.5,
+            "Hadada ibis": 0.0,
+            "all8": 2.375
+          },
+          {
+            "approach": "r3_you_detector_ensemble",
+            "source": "r3_you_detector_ensemble \u00b7 stack191",
+            "Greater flamingo": null,
+            "Red-billed quelea": 0.5,
+            "Hadada ibis": 0.0,
+            "all8": null
+          },
+          {
+            "approach": "v04_ivw",
+            "source": "v04_ivw (custom_3 + custom_4 + custom_7)",
+            "Greater flamingo": 17.25,
+            "Red-billed quelea": 55.5,
+            "Hadada ibis": 2.5,
+            "all8": 23.125
+          }
+        ],
+        "selection": {
+          "Greater flamingo": {
+            "approach": "r2_leon_stochastic_ratio",
+            "source": "r2_leon_stochastic_ratio \u00b7 S3 upstream-cal, leon-det",
+            "dev_loo_mae": 4.5,
+            "runners_up": [
+              "custom_9 12.00",
+              "custom_5 14.25",
+              "v04_ivw 17.25"
+            ],
+            "nested": [
+              {
+                "held_out": "dev_aviary_2",
+                "chosen": "r2_leon_stochastic_ratio",
+                "abs_err": 1
+              },
+              {
+                "held_out": "dev_aviary_4",
+                "chosen": "custom_9",
+                "abs_err": 33
+              },
+              {
+                "held_out": "dev_aviary_5",
+                "chosen": "r2_leon_stochastic_ratio",
+                "abs_err": 8
+              },
+              {
+                "held_out": "dev_aviary_6",
+                "chosen": "r2_leon_stochastic_ratio",
+                "abs_err": 8
+              }
+            ],
+            "nested_mae": 12.5
+          },
+          "Red-billed quelea": {
+            "approach": "new_approach",
+            "source": "new_approach \u00b7 select",
+            "dev_loo_mae": 0.5,
+            "runners_up": [
+              "baseline 0.50",
+              "custom_5 0.50",
+              "custom_8 0.50"
+            ],
+            "nested": [
+              {
+                "held_out": "dev_aviary_1",
+                "chosen": "new_approach",
+                "abs_err": 1
+              },
+              {
+                "held_out": "dev_aviary_3",
+                "chosen": "new_approach",
+                "abs_err": 0
+              }
+            ],
+            "nested_mae": 0.5
+          },
+          "Hadada ibis": {
+            "approach": "new_approach",
+            "source": "new_approach \u00b7 select",
+            "dev_loo_mae": 0.0,
+            "runners_up": [
+              "baseline 0.00",
+              "crnn_r1 0.00",
+              "custom_5 0.00"
+            ],
+            "nested": [
+              {
+                "held_out": "dev_aviary_2",
+                "chosen": "new_approach",
+                "abs_err": 0
+              },
+              {
+                "held_out": "dev_aviary_4",
+                "chosen": "new_approach",
+                "abs_err": 0
+              }
+            ],
+            "nested_mae": 0.0
+          }
+        },
+        "selection_consistent": {
+          "Greater flamingo": {
+            "approach": "custom_9",
+            "source": "custom_9 \u00b7 main",
+            "dev_loo_mae": 12.0,
+            "runners_up": [
+              "custom_5 14.25",
+              "custom_7 17.25",
+              "v04_ivw 17.25"
+            ],
+            "nested": [
+              {
+                "held_out": "dev_aviary_2",
+                "chosen": "custom_9",
+                "abs_err": 6
+              },
+              {
+                "held_out": "dev_aviary_4",
+                "chosen": "custom_9",
+                "abs_err": 33
+              },
+              {
+                "held_out": "dev_aviary_5",
+                "chosen": "custom_5",
+                "abs_err": 18
+              },
+              {
+                "held_out": "dev_aviary_6",
+                "chosen": "custom_9",
+                "abs_err": 2
+              }
+            ],
+            "nested_mae": 14.75
+          },
+          "Red-billed quelea": {
+            "approach": "new_approach",
+            "source": "new_approach \u00b7 select",
+            "dev_loo_mae": 0.5,
+            "runners_up": [
+              "baseline 0.50",
+              "custom_5 0.50",
+              "custom_8 0.50"
+            ],
+            "nested": [
+              {
+                "held_out": "dev_aviary_1",
+                "chosen": "new_approach",
+                "abs_err": 1
+              },
+              {
+                "held_out": "dev_aviary_3",
+                "chosen": "new_approach",
+                "abs_err": 0
+              }
+            ],
+            "nested_mae": 0.5
+          },
+          "Hadada ibis": {
+            "approach": "new_approach",
+            "source": "new_approach \u00b7 select",
+            "dev_loo_mae": 0.0,
+            "runners_up": [
+              "baseline 0.00",
+              "crnn_r1 0.00",
+              "custom_5 0.00"
+            ],
+            "nested": [
+              {
+                "held_out": "dev_aviary_2",
+                "chosen": "new_approach",
+                "abs_err": 0
+              },
+              {
+                "held_out": "dev_aviary_4",
+                "chosen": "new_approach",
+                "abs_err": 0
+              }
+            ],
+            "nested_mae": 0.0
+          }
+        }
+      },
+      "reason": null,
+      "eval_runs": [
+        "2026-09-30T13:31:24"
+      ]
+    },
+    {
+      "approach": "approaches/scripts_tmp_results",
+      "name": null,
+      "date": "2026-10-06T19:30:57",
+      "files": {
+        "v04_select.py": "f7d5c2bb85a7120e61efbe7a0ef598e48a7d51fc847352e5445f191f02805a83"
+      },
+      "meta": {
+        "rule": "candidate   summary.yaml main_variant: its seed-free rows, else the WP-V-07 all-seed ensemble '<main>_ens<n>', else\n              the frozen eval seed (custom_1: 1); a candidate needs every dev and eval target row of the species.\n  v04_ivw     log space, because the intervals are multiplicative (custom_7 quelea [21; 720] around 152):\n              sigma = ln(hi95 / lo95) / 3.92, weight 1 / sigma^2 on ln(pred); only closed intervals (lo95 > 0, hi95\n              finite) carry a variance, custom_4's open ones drop out row by row.\n  selection   smallest species dev-LOO MAE; tie -> the reference if it is tied, else smaller 8-row dev-LOO, else name.\n  nested      per species and held-out dev aviary, the same rule on the other rows (selection effect only: the\n              components' own LOO rates still saw the held-out aviary).\n  consistent  sensitivity, same rule without candidates whose dev rows come from another pipeline run than their\n              eval rows (r2 main: dev-LOO on the authors' detector features, eval from our run of Leon's settings).",
+        "inconsistent": {
+          "r2_leon_stochastic_ratio": "dev-LOO aus den Detektor-Merkmalen der Autoren, Eval aus eigenem Lauf mit Leons Einstellungen"
+        },
+        "dev_table": [
+          {
+            "approach": "baseline",
+            "source": "baseline \u00b7 main",
+            "Greater flamingo": 27.0,
+            "Red-billed quelea": 0.5,
+            "Hadada ibis": 0.0,
+            "all8": 13.625
+          },
+          {
+            "approach": "crnn_r1",
+            "source": "crnn_r1 \u00b7 1param_ens5",
+            "Greater flamingo": null,
+            "Red-billed quelea": 112.5,
+            "Hadada ibis": 0.0,
+            "all8": null
+          },
+          {
+            "approach": "custom_1",
+            "source": "custom_1 \u00b7 main",
+            "Greater flamingo": null,
+            "Red-billed quelea": null,
+            "Hadada ibis": 3.0,
+            "all8": null
+          },
+          {
+            "approach": "custom_11",
+            "source": "custom_11 \u00b7 main",
+            "Greater flamingo": 45.75,
+            "Red-billed quelea": 89.0,
+            "Hadada ibis": 0.5,
+            "all8": 45.25
+          },
+          {
+            "approach": "custom_2",
+            "source": "custom_2 \u00b7 select",
+            "Greater flamingo": 31.25,
+            "Red-billed quelea": 23.0,
+            "Hadada ibis": 0.0,
+            "all8": 21.375
+          },
+          {
+            "approach": "custom_3",
+            "source": "custom_3 \u00b7 C-b-G",
+            "Greater flamingo": 38.75,
+            "Red-billed quelea": 19.5,
+            "Hadada ibis": 1.5,
+            "all8": 24.625
+          },
+          {
+            "approach": "custom_4",
+            "source": "custom_4 \u00b7 M3",
+            "Greater flamingo": 407.0,
+            "Red-billed quelea": 275.5,
+            "Hadada ibis": 494.0,
+            "all8": 395.875
+          },
+          {
+            "approach": "custom_5",
+            "source": "custom_5 \u00b7 main",
+            "Greater flamingo": 14.25,
+            "Red-billed quelea": 0.5,
+            "Hadada ibis": 0.0,
+            "all8": 7.25
+          },
+          {
+            "approach": "custom_6",
+            "source": "custom_6 \u00b7 main",
+            "Greater flamingo": 55.75,
+            "Red-billed quelea": 31.0,
+            "Hadada ibis": 1.5,
+            "all8": 36.0
+          },
+          {
+            "approach": "custom_7",
+            "source": "custom_7 \u00b7 main",
+            "Greater flamingo": 17.25,
+            "Red-billed quelea": 0.5,
+            "Hadada ibis": 2.5,
+            "all8": 9.375
+          },
+          {
+            "approach": "custom_8",
+            "source": "custom_8 \u00b7 target_legal",
+            "Greater flamingo": 25.5,
+            "Red-billed quelea": 0.5,
+            "Hadada ibis": 0.0,
+            "all8": 12.875
+          },
+          {
+            "approach": "custom_9",
+            "source": "custom_9 \u00b7 main",
+            "Greater flamingo": 12.0,
+            "Red-billed quelea": 38.5,
+            "Hadada ibis": 3.5,
+            "all8": 16.5
+          },
+          {
+            "approach": "new_approach",
+            "source": "new_approach \u00b7 select",
+            "Greater flamingo": 18.25,
+            "Red-billed quelea": 0.5,
+            "Hadada ibis": 0.0,
+            "all8": 9.25
+          },
+          {
+            "approach": "r1_yang_crnn",
+            "source": "r1_yang_crnn \u00b7 v2_ens5",
+            "Greater flamingo": 91.0,
+            "Red-billed quelea": 0.5,
+            "Hadada ibis": 0.0,
+            "all8": 45.625
+          },
+          {
+            "approach": "r2_leon_stochastic_ratio",
+            "source": "r2_leon_stochastic_ratio \u00b7 S3 upstream-cal, leon-det",
+            "Greater flamingo": 4.5,
+            "Red-billed quelea": 0.5,
+            "Hadada ibis": 0.0,
+            "all8": 2.375
+          },
+          {
+            "approach": "r3_you_detector_ensemble",
+            "source": "r3_you_detector_ensemble \u00b7 stack191",
+            "Greater flamingo": null,
+            "Red-billed quelea": 0.5,
+            "Hadada ibis": 0.0,
+            "all8": null
+          },
+          {
+            "approach": "v04_ivw",
+            "source": "v04_ivw (custom_3 + custom_4 + custom_7)",
+            "Greater flamingo": 17.25,
+            "Red-billed quelea": 55.5,
+            "Hadada ibis": 2.5,
+            "all8": 23.125
+          }
+        ],
+        "selection": {
+          "Greater flamingo": {
+            "approach": "r2_leon_stochastic_ratio",
+            "source": "r2_leon_stochastic_ratio \u00b7 S3 upstream-cal, leon-det",
+            "dev_loo_mae": 4.5,
+            "runners_up": [
+              "custom_9 12.00",
+              "custom_5 14.25",
+              "v04_ivw 17.25"
+            ],
+            "nested": [
+              {
+                "held_out": "dev_aviary_2",
+                "chosen": "r2_leon_stochastic_ratio",
+                "abs_err": 1
+              },
+              {
+                "held_out": "dev_aviary_4",
+                "chosen": "custom_9",
+                "abs_err": 33
+              },
+              {
+                "held_out": "dev_aviary_5",
+                "chosen": "r2_leon_stochastic_ratio",
+                "abs_err": 8
+              },
+              {
+                "held_out": "dev_aviary_6",
+                "chosen": "r2_leon_stochastic_ratio",
+                "abs_err": 8
+              }
+            ],
+            "nested_mae": 12.5
+          },
+          "Red-billed quelea": {
+            "approach": "new_approach",
+            "source": "new_approach \u00b7 select",
+            "dev_loo_mae": 0.5,
+            "runners_up": [
+              "baseline 0.50",
+              "custom_5 0.50",
+              "custom_8 0.50"
+            ],
+            "nested": [
+              {
+                "held_out": "dev_aviary_1",
+                "chosen": "new_approach",
+                "abs_err": 1
+              },
+              {
+                "held_out": "dev_aviary_3",
+                "chosen": "new_approach",
+                "abs_err": 0
+              }
+            ],
+            "nested_mae": 0.5
+          },
+          "Hadada ibis": {
+            "approach": "new_approach",
+            "source": "new_approach \u00b7 select",
+            "dev_loo_mae": 0.0,
+            "runners_up": [
+              "baseline 0.00",
+              "crnn_r1 0.00",
+              "custom_5 0.00"
+            ],
+            "nested": [
+              {
+                "held_out": "dev_aviary_2",
+                "chosen": "new_approach",
+                "abs_err": 0
+              },
+              {
+                "held_out": "dev_aviary_4",
+                "chosen": "new_approach",
+                "abs_err": 0
+              }
+            ],
+            "nested_mae": 0.0
+          }
+        },
+        "selection_consistent": {
+          "Greater flamingo": {
+            "approach": "custom_9",
+            "source": "custom_9 \u00b7 main",
+            "dev_loo_mae": 12.0,
+            "runners_up": [
+              "custom_5 14.25",
+              "custom_7 17.25",
+              "v04_ivw 17.25"
+            ],
+            "nested": [
+              {
+                "held_out": "dev_aviary_2",
+                "chosen": "custom_9",
+                "abs_err": 6
+              },
+              {
+                "held_out": "dev_aviary_4",
+                "chosen": "custom_9",
+                "abs_err": 33
+              },
+              {
+                "held_out": "dev_aviary_5",
+                "chosen": "custom_5",
+                "abs_err": 18
+              },
+              {
+                "held_out": "dev_aviary_6",
+                "chosen": "custom_9",
+                "abs_err": 2
+              }
+            ],
+            "nested_mae": 14.75
+          },
+          "Red-billed quelea": {
+            "approach": "new_approach",
+            "source": "new_approach \u00b7 select",
+            "dev_loo_mae": 0.5,
+            "runners_up": [
+              "baseline 0.50",
+              "custom_5 0.50",
+              "custom_8 0.50"
+            ],
+            "nested": [
+              {
+                "held_out": "dev_aviary_1",
+                "chosen": "new_approach",
+                "abs_err": 1
+              },
+              {
+                "held_out": "dev_aviary_3",
+                "chosen": "new_approach",
+                "abs_err": 0
+              }
+            ],
+            "nested_mae": 0.5
+          },
+          "Hadada ibis": {
+            "approach": "new_approach",
+            "source": "new_approach \u00b7 select",
+            "dev_loo_mae": 0.0,
+            "runners_up": [
+              "baseline 0.00",
+              "crnn_r1 0.00",
+              "custom_5 0.00"
+            ],
+            "nested": [
+              {
+                "held_out": "dev_aviary_2",
+                "chosen": "new_approach",
+                "abs_err": 0
+              },
+              {
+                "held_out": "dev_aviary_4",
+                "chosen": "new_approach",
+                "abs_err": 0
+              }
+            ],
+            "nested_mae": 0.0
+          }
+        }
+      },
+      "reason": "Pfadumzug 2026-10-06: custom_2/4/6/9/10/11 nach approaches/archived/, lose Skripte nach approaches/scripts_tmp_results/; in den Dateien nur Pfadzeilen ge\u00e4ndert (Diff gegen c33246c gepr\u00fcft). Dateien, die schon vor dem Umzug abwichen, behalten ihre alte Pr\u00fcfsumme. Nachtrag: v04_select.py iteriert die Ans\u00e4tze nach Name (approach_dirs()), wie vorher per glob.",
+      "eval_runs": [
+        "2026-09-30T13:31:24",
+        "2026-10-06T19:31:38",
+        "2026-10-06T19:32:17"
+      ]
+    }
+  ]
+}

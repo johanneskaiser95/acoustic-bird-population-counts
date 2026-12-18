@@ -1,0 +1,35 @@
+{
+ "created": "2026-11-06T19:17:10",
+ "wp": "WP-F-13",
+ "question": "what produced the arm C gain of multibudget_g1 over cfm_g2 in WP-F-12: generator version, guidance, budget, or one model for all species?",
+ "arm": "C: every training call replaced by its twin, recipe of WP-G-10; config per species as in WP-G-10 (crnn+tail+plain, ibis +days)",
+ "seeds": "flamingo 0-9, quelea and ibis 0-2; multibudget_s0_g1 seeds 0-2 from WP-F-12 (their clip counts are reused)",
+ "contrasts": {
+  "real_vs_synth": [
+   "multibudget_s0_g1",
+   "real"
+  ],
+  "one_vs_eight": [
+   "multibudget_s0_g1",
+   "full_s0_g1"
+  ],
+  "budget": [
+   "multibudget_s0_g1",
+   "multi_s0_g1"
+  ],
+  "guidance": [
+   "multi_s0_g1",
+   "multi_s0_g2"
+  ],
+  "version": [
+   "multi_s0_g2",
+   "cfm_g2"
+  ]
+ },
+ "rule": "a better than b: mean MAE lower AND strictly lower on more than half of the seeds a and b share, per species, on dev and on eval separately. A finding needs dev and eval to agree. With 2 to 4 aviaries per split this describes, it does not test. Nothing is selected, so dev and eval are computed together.",
+ "code": {
+  "run.py": "6dc27a6c2c22b68c555118e2934aa62d36b54e4f0f63c5ac06b5e6c4566e33ad",
+  "gen_twins.py": "6ec3b04d918d9c59c1fff4f6a4dad67eaed4d2c358d93e992e212b69c526c8f3",
+  "score.py": "13c957ad1474a1acff3f448d63e20ca68fc3fd18d18ab59a9c487f1d6f1b1452"
+ }
+}

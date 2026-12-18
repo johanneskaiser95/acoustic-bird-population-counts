@@ -1,0 +1,39 @@
+Cyanopica cyanus_Azure-winged Magpie
+Sibirionetta formosa_Baikal Teal
+Ploceus melanocephalus_Black-headed Weaver
+Aegypius monachus_Cinereous Vulture
+Tadorna tadorna_Common Shelduck
+Anthropoides virgo_Demoiselle Crane
+Guttera pucherani_Crested Guineafowl
+Neophron percnopterus_Egyptian Vulture
+Upupa epops_Eurasian Hoopoe
+Haematopus ostralegus_Eurasian Oystercatcher
+Coracias garrulus_European Roller
+Streptopelia turtur_European Turtle-Dove
+Dendrocygna bicolor_Fulvous Whistling-Duck
+Plegadis falcinellus_Glossy Ibis
+Phoenicopterus roseus_Greater Flamingo
+Balearica regulorum_Gray Crowned-Crane
+Gyps fulvus_Eurasian Griffon
+Bostrychia hagedash_Hadada Ibis
+Scopus umbretta_Hamerkop
+Falco naumanni_Lesser Kestrel
+Anser erythropus_Lesser White-fronted Goose
+Marmaronetta angustirostris_Marbled Teal
+Geronticus eremita_Northern Bald Ibis
+Spatula clypeata_Northern Shoveler
+Recurvirostra avosetta_Pied Avocet
+Quelea quelea_Red-billed Quelea
+Branta ruficollis_Red-breasted Goose
+Columba livia_Rock Pigeon
+Gyps rueppelli_Rüppell's Vulture
+Threskiornis aethiopicus_Sacred Ibis
+Columba guinea_Speckled Pigeon
+Burhinus capensis_Spotted Thick-knee
+Lamprotornis superbus_Superb Starling
+Anser cygnoid_Swan Goose
+Cinnyricinclus leucogaster_Violet-backed Starling
+Ciconia ciconia_White Stork
+Dendrocygna viduata_White-faced Whistling-Duck
+Oxyura leucocephala_White-headed Duck
+Pternistis leucoscepus_Yellow-necked Francolin

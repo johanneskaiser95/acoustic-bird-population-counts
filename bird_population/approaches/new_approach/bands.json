@@ -1,0 +1,5 @@
+{
+  "Greater flamingo": {"f_low": 400, "f_high": 1500, "quelle": "Leon et al., publiziert; eigene Messung bestätigt (Peak 844 Hz, Halbwertsband 656-1359 Hz)"},
+  "Red-billed quelea": {"f_low": 2500, "f_high": 8000, "quelle": "gemessen: Peak 5578 Hz, Kontrast +11 bis +12 dB ueber 2-8 kHz"},
+  "Hadada ibis": {"f_low": 4000, "f_high": 10000, "quelle": "gemessen: breitbandig, Kontrast +3.8 bis +4.1 dB ueber 4-10 kHz, kein scharfes Band"}
+}

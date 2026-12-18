@@ -1,0 +1,20 @@
+{
+ "rule": "per species the variant with the lowest dev-LOO MAE (seeds 0-2); the reference unless strictly better",
+ "choice": {
+  "flamingo": {
+   "variant": "night",
+   "dev_mae": 7.75,
+   "ref_dev_mae": 18.25,
+   "replaces_reference": true
+  },
+  "ibis": {
+   "variant": "ref",
+   "dev_mae": 0.0,
+   "ref_dev_mae": 0.0,
+   "replaces_reference": false
+  }
+ },
+ "frozen": "2026-10-11T00:57:59",
+ "dev_csv_sha256": "cff048f4d2a925bfc30560629c48a5a501729c8dbbd4d5c5abbd36c51ff94a07",
+ "code_sha256": "d4cba744fa0447fd4f9db842e205ea3c13b380de9297d159612bb8732438bcf5"
+}

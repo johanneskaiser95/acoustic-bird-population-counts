@@ -1,0 +1,32 @@
+# WP-A-02 eval aviary, hadada N=2, activity 0.25, repetition 1 (scene/challenge.py configs)
+name: challenge_v5_eval_hadada_N002_a025_r1
+seed: 11903726
+generator: wpe_full_s0_g1
+aviary: eval_hadada_N002_a025_r1
+schedule:
+  aviary: dev_aviary_2
+  species: ibis
+  days:
+  - d2
+  - d3
+  hours:
+  - 6
+  - 18
+background:
+  level_db: -6
+species:
+  hadada:
+    calls_per_individual: 20
+    episodes:
+      length_s: 300
+      per_h: 1.0
+    individuals:
+      level_db:
+      - -12
+      - 0
+    lam_per_h: 2.0
+    a:
+    - 0.225
+    - 0.275
+    n: 2
+    callbank: challenge_v5_eval_hadada_N002_a025_r1

@@ -1,0 +1,20 @@
+{
+ "run": "crnn+plain",
+ "switches": {
+  "crnn": true,
+  "tail": false,
+  "days": false,
+  "plain": true
+ },
+ "clip_source": "crnn",
+ "tail": {
+  "flamingo": "p99",
+  "quelea": "p99",
+  "ibis": "top1pct"
+ },
+ "seeds": [
+  0,
+  1,
+  2
+ ]
+}

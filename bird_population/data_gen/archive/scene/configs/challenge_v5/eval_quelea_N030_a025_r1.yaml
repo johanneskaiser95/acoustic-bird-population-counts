@@ -1,0 +1,35 @@
+# WP-A-02 eval aviary, quelea N=30, activity 0.25, repetition 1 (scene/challenge.py configs)
+name: challenge_v5_eval_quelea_N030_a025_r1
+seed: 6591554
+generator: wpe_full_s0_g1
+aviary: eval_quelea_N030_a025_r1
+schedule:
+  aviary: dev_aviary_1
+  species: quelea
+  days:
+  - d1
+  - d2
+  hours:
+  - 6
+  - 18
+background:
+  level_db: -6
+species:
+  quelea:
+    bout_scale: 1.0
+    calls_per_individual: 20
+    individuals:
+      level_db:
+      - -18
+      - 0
+      voice_between: 0.5
+    lam_per_h: 4.0
+    synchrony:
+      chorus_per_h: 2.5
+      fraction: 0.2
+      jitter_s: 1.0
+    a:
+    - 0.225
+    - 0.275
+    n: 30
+    callbank: challenge_v5_eval_quelea_N030_a025_r1

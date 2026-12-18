@@ -1,0 +1,22 @@
+{
+ "rule": "per species the candidate with the lowest dev-LOO MAE (seeds 0-2); the reference (ref, prop) unless strictly better",
+ "choice": {
+  "flamingo": {
+   "feature": "flock",
+   "estimator": "prop",
+   "dev_mae": 13.75,
+   "ref_dev_mae": 18.25,
+   "replaces_reference": true
+  },
+  "ibis": {
+   "feature": "ref",
+   "estimator": "prop",
+   "dev_mae": 0.0,
+   "ref_dev_mae": 0.0,
+   "replaces_reference": false
+  }
+ },
+ "frozen": "2026-10-11T12:10:12",
+ "dev_csv_sha256": "e396d0c8c512f647400105f3373cccac27529b3b11f15db07a97bd981ed6bc42",
+ "code_sha256": "dca570016cfcdce12423c7a82773561a1297fc909e6dd440c362f2d8244d49b3"
+}

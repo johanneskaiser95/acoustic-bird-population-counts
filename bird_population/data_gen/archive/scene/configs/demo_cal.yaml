@@ -1,0 +1,24 @@
+# demo after one calibration step against dev_aviary_5 (scene/check.py, S-06): weaker choruses, more frequent
+# calling. Original header: a flamingo flock with chorus events and a few hadada with clustered bouts, on dev_aviary_5's clip
+# schedule from 06 to 10 h. Values: S-01 (individual spreads), S-04 (lam, bout model, the need for synchrony).
+name: demo_cal
+seed: 7
+generator: cfm_g2
+aviary: demo_aviary
+schedule: {aviary: dev_aviary_5, species: flamingo, days: [d1], hours: [6, 10]}
+background: {level_db: -6}
+species:
+  flamingo:
+    n: 52
+    individuals: {voice_between: 0.5}        # S-03: the full XC spread is wider than one flock's
+    a: [0.5, 1.0]
+    lam_per_h: 8.0
+    bout_scale: 1.0
+    synchrony: {chorus_per_h: 20, fraction: 0.1, jitter_s: 2.0}
+    calls_per_individual: 40
+  hadada:
+    n: 4
+    a: [0.5, 1.0]
+    lam_per_h: 2.0
+    episodes: {per_h: 1.0, length_s: 300}   # S-04: hadada bouts come in groups
+    calls_per_individual: 20

@@ -1,0 +1,44 @@
+# WP-R-01b: as r01 with 10x hadada activity (no episodes), so its calls show in 3 h
+name: r01b_h4_f150
+seed: 11
+generator: real
+aviary: r01b_h4_f150
+schedule:
+  aviary: dev_aviary_2
+  species: ibis
+  days:
+  - d1
+  hours:
+  - 12
+  - 15
+background:
+  level_db: -6
+species:
+  hadada:
+    n: 4
+    a:
+    - 0.5
+    - 1.0
+    lam_per_h: 20.0
+    individuals:
+      level_db:
+      - -12
+      - 0
+    calls_per_individual: 20
+  flamingo:
+    n: 150
+    a:
+    - 0.5
+    - 1.0
+    lam_per_h: 16.0
+    bout_scale: 1.0
+    synchrony:
+      chorus_per_h: 20
+      fraction: 0.1
+      jitter_s: 2.0
+    individuals:
+      voice_between: 0.5
+      level_db:
+      - -24
+      - -6
+    calls_per_individual: 20

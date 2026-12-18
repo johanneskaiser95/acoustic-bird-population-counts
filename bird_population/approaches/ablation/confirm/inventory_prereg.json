@@ -1,0 +1,13 @@
+{
+ "rule": {
+  "pairs": "level == aviary, group == chorus, is_target == 0 (the three challenge species took part in finding the effect), cwr > 0; eval without eval_aviary_1/2, which repeat dev_aviary_1/3",
+  "systems": "A: rate on cwr. B: rate on cwr * (1 + occupancy^2)",
+  "rate": "per species: mean of feature / count over its dev pairs; eval pairs of species without a dev pair are not scored",
+  "measure": "|log(prediction / count)| per pair, prediction clipped to >= 1: counts span 1-195, an absolute error would be one aviary's largest species",
+  "test": "paired over scored eval pairs: Wilcoxon two-sided; bootstrap over aviaries (clusters) 95 %, 10000 resamples, seed 0",
+  "criterion": "B better: mean difference < 0, Wilcoxon p < 0.05 and the cluster interval below 0. Refuted if the interval lies above 0; otherwise undecided",
+  "secondary": "MAE and the same on dev pairs, leave-one-aviary-out, descriptive"
+ },
+ "frozen": "2026-11-06T07:14:37",
+ "code_sha256": "2b17aab2ae23c20df258c885a90e5e1be049fe602bf83e0427306662e252a7ca"
+}

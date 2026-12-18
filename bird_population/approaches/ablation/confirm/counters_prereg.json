@@ -1,0 +1,9 @@
+{
+ "rule": {
+  "comparison": "crnn+tail (with factor) vs crnn+tail+plain, per counter, seeds as trained",
+  "criterion": "flock strictly better in >= 80 % of the counters, per arm, on eval and on dev",
+  "arms": "A, B, C of data/mix/synthaug/models/flamingo_<arm>_seed*"
+ },
+ "frozen": "2026-11-04T01:22:20",
+ "code_sha256": "30dbc96a350bcc841a003e2d502b1384fa5a2d083fe7534c5a8c5f0c1b63e07b"
+}

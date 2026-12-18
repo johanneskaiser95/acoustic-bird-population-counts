@@ -1,0 +1,90 @@
+# WP-A-02 dev aviary, flamingo N=8, activity 1.0, repetition 1 (scene/challenge.py configs)
+name: challenge_v5mix_dev_flamingo_N008_a100_r1
+seed: 12981853
+generator: mix_wpe_full_s0_g1
+aviary: dev_flamingo_N008_a100_r1
+schedule:
+  aviary: dev_aviary_5
+  species: flamingo
+  days:
+  - d1
+  - d2
+  hours:
+  - 0
+  - 24
+  stride: 2
+background:
+  level_db: -6
+species:
+  flamingo:
+    lam_per_h: 67.1272
+    bout_scale: 0.5
+    synchrony:
+      chorus_per_h: 48.7167
+      fraction: 0.0228
+      jitter_s: 2.0
+    individuals:
+      voice_between: 0.5
+      level_db:
+      - -31.16
+      - -13.16
+    calls_per_individual: 20
+    profile:
+    - 0.2283
+    - 0.21
+    - 0.1931
+    - 0.2025
+    - 0.2124
+    - 0.2228
+    - 0.2337
+    - 0.2451
+    - 0.2571
+    - 0.3224
+    - 0.4043
+    - 0.507
+    - 0.6358
+    - 0.7974
+    - 1.0
+    - 0.8267
+    - 0.6834
+    - 0.5649
+    - 0.467
+    - 0.386
+    - 0.3191
+    - 0.2935
+    - 0.2699
+    - 0.2482
+    texture:
+      kappa: 0.416953
+      level_db: 2.1
+      pool: flamingo_all
+      profile:
+      - 0.1067
+      - 0.0843
+      - 0.0667
+      - 0.06
+      - 0.0539
+      - 0.0485
+      - 0.0436
+      - 0.0392
+      - 0.0353
+      - 0.0616
+      - 0.1076
+      - 0.1879
+      - 0.328
+      - 0.5728
+      - 1.0
+      - 0.8056
+      - 0.6489
+      - 0.5228
+      - 0.4211
+      - 0.3393
+      - 0.2733
+      - 0.216
+      - 0.1708
+      - 0.135
+    a:
+    - 0.5
+    - 1.0
+    n: 8
+    callbank: challenge_v5mix_dev_flamingo_N008_a100_r1

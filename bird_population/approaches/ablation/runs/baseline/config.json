@@ -1,0 +1,20 @@
+{
+ "run": "baseline",
+ "switches": {
+  "crnn": false,
+  "tail": false,
+  "days": false,
+  "plain": false
+ },
+ "clip_source": "aria",
+ "tail": {
+  "flamingo": "p99",
+  "quelea": "p99",
+  "ibis": "top1pct"
+ },
+ "seeds": [
+  0,
+  1,
+  2
+ ]
+}

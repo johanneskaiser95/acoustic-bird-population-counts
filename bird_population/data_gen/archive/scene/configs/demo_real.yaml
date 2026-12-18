@@ -1,0 +1,23 @@
+# demo with real Xeno-Canto calls instead of cfm_g2: same scene, so differences to "demo" are the generator's (S-06)
+# Otherwise identical to demo.yaml (dev_aviary_5 schedule 06-10 h, 52 flamingos, 4 hadada).
+name: demo_real
+seed: 7
+generator: real
+aviary: demo_aviary
+schedule: {aviary: dev_aviary_5, species: flamingo, days: [d1], hours: [6, 10]}
+background: {level_db: -6}
+species:
+  flamingo:
+    n: 52
+    individuals: {voice_between: 0.5}        # S-03: the full XC spread is wider than one flock's
+    a: [0.5, 1.0]
+    lam_per_h: 3.0
+    bout_scale: 2.0                          # S-04: XC bouts are censored, real aviaries are busier
+    synchrony: {chorus_per_h: 20, fraction: 0.5, jitter_s: 1.0}
+    calls_per_individual: 40
+  hadada:
+    n: 4
+    a: [0.5, 1.0]
+    lam_per_h: 2.0
+    episodes: {per_h: 1.0, length_s: 300}   # S-04: hadada bouts come in groups
+    calls_per_individual: 20
