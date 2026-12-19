@@ -14,13 +14,14 @@ unverändert. So passen Pfadangaben in Code, READMEs und Ergebnisdateien weiterh
 | Ordner | Inhalt |
 |---|---|
 | `bird_population/` | Hauptteil: Baseline, Nachbauten, vorgeschlagenes System, Ablation, Rufgenerator, Zähler |
-| `thesis_writeup/` | spätere Versuche zur Rufgenerierung (TangoFlux, Variante D, Vocoder) und die Skripte für Tabellen und Abbildungen |
+| `thesis_writeup/` | spätere Versuche zur Rufgenerierung (TangoFlux, Variante D, Vocoder), die Skripte für Tabellen und Abbildungen und der Scheduler |
 | `bird_sound_analysis/` | Prüfungen zum Vocoder und zu Erkennungsraten aus der Literatur |
 
 ## Abschnitte der Arbeit und ihr Code
 
 | Abschnitt | Code |
 |---|---|
+| 4.2 Arbeitsweise für rechenintensive Aufgaben | `thesis_writeup/scheduling/` (Scheduler, Dashboard, Worker für den Uni-Cluster, eigene README) |
 | 5.3 Offizielle Baseline | `bird_population/approaches/baseline/` (`repo/` ist der offizielle Code unter MIT-Lizenz) |
 | 5.4 Submissions, Nachbau von Rang 1 und 2 | `bird_population/approaches/r1_yang_crnn/`, `bird_population/approaches/r2_leon_stochastic_ratio/` |
 | 6.1 Vorgeschlagenes System | `bird_population/approaches/new_approach/` (Flamingo), `bird_population/approaches/archived/crnn_r1/` (Zähler für Quelea und Ibis), `bird_population/approaches/scripts_tmp_results/` (Vergleich, Seed-Ziehungen) |
@@ -43,8 +44,8 @@ unverändert. So passen Pfadangaben in Code, READMEs und Ergebnisdateien weiterh
   enthalten und kommen aus ihren eigenen Repositories.
 - Die Skripte setzen Pfade relativ zum Repository-Ordner, einige Konfigurationen aber absolut auf
   `/home/johannes/projects/<repo>`. Für einen anderen Rechner sind diese Wurzeln in den `config.py` anzupassen.
-- Rechenaufwändige Schritte liefen als Tasks über einen eigenen Scheduler (Kapitel 4.2). Die `make_tasks_*.py` legen
-  diese Tasks an, der Scheduler selbst ist nicht enthalten.
+- Rechenaufwändige Schritte liefen als Tasks über einen eigenen Scheduler (Abschnitt 4.2, `thesis_writeup/scheduling/`).
+  Die `make_tasks_*.py` legen diese Tasks an.
 
 ## Nicht enthalten
 

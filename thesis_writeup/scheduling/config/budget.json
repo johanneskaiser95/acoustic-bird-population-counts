@@ -1,0 +1,22 @@
+{
+  "ram_gb": 80,
+  "vram_gb": 30,
+  "cpu_threads": 28,
+  "safety_ram_gb": 12,
+  "safety_vram_gb": 1,
+  "max_mem_pressure": 25,
+  "max_parallel": 6,
+  "max_parallel_hard": 12,
+  "max_parallel_cpu": 8,
+  "target_gpu_util": 95,
+  "target_cpu_util": 90,
+  "target_ram_util": 95,
+  "boost_step_s": 10,
+  "start_gap_s": 10,
+  "poll_s": 3,
+  "starvation_s": 600,
+  "memory_limit_factor": 1.6,
+  "oom_retry_factor": 1.5,
+  "drain": false,
+  "pc_off": false
+}

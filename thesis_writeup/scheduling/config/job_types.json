@@ -1,0 +1,47 @@
+{
+  "python_cpu": {
+    "description": "Python-Skript im Python des Repos (vars.python), ohne GPU",
+    "cmd": [
+      "{python}",
+      "{script}",
+      "*args"
+    ],
+    "resources": {
+      "kind": "cpu",
+      "ram_gb": 2,
+      "vram_gb": 0,
+      "cpu_threads": 2,
+      "timeout_s": 3600
+    }
+  },
+  "python_gpu": {
+    "description": "Python-Skript im Python des Repos (vars.python), mit GPU",
+    "cmd": [
+      "{python}",
+      "{script}",
+      "*args"
+    ],
+    "resources": {
+      "kind": "gpu",
+      "ram_gb": 6,
+      "vram_gb": 6,
+      "cpu_threads": 2,
+      "timeout_s": 3600
+    }
+  },
+  "shell": {
+    "description": "Shell-Befehl (--command)",
+    "cmd": [
+      "bash",
+      "-c",
+      "{command}"
+    ],
+    "resources": {
+      "kind": "cpu",
+      "ram_gb": 2,
+      "vram_gb": 0,
+      "cpu_threads": 2,
+      "timeout_s": 3600
+    }
+  }
+}

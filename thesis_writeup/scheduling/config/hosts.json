@@ -1,0 +1,40 @@
+{
+  "uni": {
+    "label": "Cluster · A100",
+    "mode": "pull",
+    "enabled": true,
+    "max_jobs": 6,
+    "max_job_h": 11,
+    "repo": "bird_population",
+    "paths": {
+      "/home/johannes/projects/birds_counting/.venv": "/home/<uni-user>/compute/venv",
+      "/home/johannes/projects/bird_population": "/home/<uni-user>/compute/bird_population"
+    },
+    "max_queue": 60,
+    "foreign_jobs": 3
+  },
+  "laptop": {
+    "label": "Laptop",
+    "enabled": false,
+    "max_jobs": 1,
+    "max_job_h": 2,
+    "ssh": [
+      "ssh",
+      "-i",
+      "/home/johannes/.ssh/compute_laptop",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "ConnectTimeout=8",
+      "-o",
+      "ServerAliveInterval=20",
+      "-o",
+      "ServerAliveCountMax=3"
+    ],
+    "dest": "<user>@<laptop>.<tailnet>.ts.net",
+    "paths": {
+      "/home/johannes/projects/birds_counting/.venv": "/home/johannes/projects/compute/venv",
+      "/home/johannes/projects/bird_population": "/home/johannes/projects/compute/bird_population"
+    }
+  }
+}

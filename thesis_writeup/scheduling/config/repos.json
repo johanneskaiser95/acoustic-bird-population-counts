@@ -1,0 +1,39 @@
+{
+  "dashboard": {
+    "host": "127.0.0.1",
+    "port": 8090
+  },
+  "repos": {
+    "bird_population": {
+      "label": "Masterarbeit",
+      "path": "~/projects/bird_population",
+      "tasks": "compute_tasks",
+      "priority": 20,
+      "auto_release": false,
+      "dashboard_tab": true,
+      "vars": {
+        "python": "~/projects/birds_counting/.venv/bin/python"
+      },
+      "work_packages": [
+        {
+          "label": "Experimente",
+          "path": "workpackages"
+        },
+        {
+          "label": "Generator",
+          "path": "data_gen/workpackages"
+        }
+      ]
+    },
+    "thesis_writeup": {
+      "label": "Ergebnisfassung",
+      "path": "~/projects/thesis_writeup",
+      "tasks": "compute_tasks",
+      "priority": 20,
+      "auto_release": false,
+      "vars": {
+        "python": "~/projects/birds_counting/.venv/bin/python"
+      }
+    }
+  }
+}

@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compute · GPU</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10);
+  --series: #2a78d6; --series-fill: rgba(42,120,214,0.12); --series-b: #3f9e4d; --series-b-fill: rgba(63,158,77,0.13); --series-c: #9a5fd0;
+  --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10);
+    --series: #3987e5; --series-fill: rgba(57,135,229,0.16); --series-b: #5cb86a; --series-b-fill: rgba(92,184,106,0.14);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10);
+  --series: #3987e5; --series-fill: rgba(57,135,229,0.16); --series-b: #5cb86a; --series-b-fill: rgba(92,184,106,0.14);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1600px; margin: 0 auto; padding: 20px 16px 40px; }
+header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 0 0 10px; text-transform: uppercase; letter-spacing: .04em; }
+.colhead { font-size: 15px; font-weight: 700; margin: 0 0 10px; letter-spacing: .02em; }
+.meta { color: var(--muted); font-size: 12px; }
+.machines { margin-bottom: 14px; padding-top: 6px; padding-bottom: 6px; }
+.mrow { display: grid; grid-template-columns: minmax(130px, 1fr) repeat(4, minmax(110px, 1fr)) minmax(190px, 1.7fr); gap: 16px; align-items: center; padding: 10px 0; }
+.mrow + .mrow { border-top: 1px solid var(--grid); }
+.mrow.off .mcell { opacity: .45; }
+.mname { font-weight: 700; }
+.mhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; color: var(--ink-2); }
+.mhead b { font-size: 16px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.mcell .bar { margin: 4px 0 2px; }
+.mjobs { font-size: 12px; color: var(--ink-2); min-width: 0; }
+.mjobs div { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hosttag { font-size: 11px; padding: 0 5px; margin-left: 6px; border-radius: 4px; background: var(--series-fill); color: var(--series); }
+@media (max-width: 1000px) { .mrow { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mname-cell, .mjobs { grid-column: 1 / -1; } }
+.top { margin-bottom: 14px; }
+.top .tile { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.top .tile .form { margin: 0; }
+h2.chart-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.lg { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.lg i, .mdot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin: 0 4px 0 10px; }
+.lg-pc { background: var(--series); }
+.lg-lap { background: var(--series-b); }
+.lg-uni { background: var(--series-c); }
+.mdot { margin: 0 6px 0 0; }
+.split { display: grid; grid-template-columns: 1fr minmax(260px, 340px) 1fr; column-gap: 16px; row-gap: 10px; align-items: start;
+  grid-template-areas: "gh rh ch" "gk rk ck" "gr rr cr"; }
+.split > .kpis { align-self: stretch; grid-auto-rows: 1fr; }
+.split > .kpis > .card, .split > .kpis > #gpu-tiles > .card, .split > .kpis > #cpu-tiles > .card { height: 100%; }
+.split .colhead { margin: 0; }
+.split > .mid { border-left: 1px dashed var(--axis); border-right: 1px dashed var(--axis); padding-left: 16px; padding-right: 16px; margin: 0 -8px; }
+.split > .mid.kpis { grid-template-columns: 1fr; }
+.charts.one { grid-template-columns: 1fr; }
+.col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 14px; min-width: 0; }
+.tile .label { color: var(--ink-2); font-size: 12px; }
+.tile .value { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.tile .sub { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.bar { height: 6px; border-radius: 3px; background: var(--grid); margin-top: 8px; overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: 3px; background: var(--series); }
+.bar.target { position: relative; overflow: visible; }
+.bar.target > b { position: absolute; top: -3px; width: 2px; height: 12px; background: var(--ink); border-radius: 1px; }
+.barlabel { display: flex; justify-content: space-between; gap: 6px; white-space: nowrap; font-size: 11px; color: var(--muted); margin-top: 8px; }
+.barlabel + .bar { margin-top: 3px; }
+.tile.kpi { border-color: var(--series); }
+.kpi-action .st { white-space: normal; }
+.form { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; color: var(--ink-2); flex-wrap: wrap; }
+.form input { width: 58px; font: inherit; font-size: 13px; padding: 3px 6px; border: 1px solid var(--axis); border-radius: 6px; background: var(--page); color: var(--ink); }
+.form button { font: inherit; font-size: 12px; padding: 3px 10px; border: 1px solid var(--series); border-radius: 6px; background: var(--series); color: #fff; cursor: pointer; }
+button.drain { background: transparent; color: var(--ink); border-color: var(--axis); }
+button.drain.busy { border-color: var(--warning); }
+button.drain.go { background: var(--good); border-color: var(--good); color: #fff; }
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.chart { position: relative; height: 150px; }
+.chart canvas { width: 100%; height: 100%; display: block; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--ring); border-radius: 6px;
+  padding: 4px 8px; font-size: 12px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.12); display: none; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; padding: 4px 8px 6px; border-bottom: 1px solid var(--axis); white-space: nowrap; }
+td { padding: 6px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+th.num { text-align: right; }
+.id { color: var(--muted); font-size: 11px; font-family: ui-monospace, monospace; }
+.wp { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--ring); color: var(--ink-2); white-space: nowrap; }
+.st { white-space: nowrap; font-size: 12px; color: var(--ink-2); }
+.st i { font-style: normal; display: inline-block; width: 1.1em; text-align: center; }
+.st.run i { color: var(--good); } .st.fail i { color: var(--critical); } .st.wait i { color: var(--muted); } .st.done i { color: var(--good); }
+.err { color: var(--ink-2); font-size: 12px; }
+.empty { color: var(--muted); padding: 8px; }
+.minibar { display: inline-block; width: 60px; height: 6px; border-radius: 3px; background: var(--grid); vertical-align: middle; margin-left: 6px; overflow: hidden; }
+.minibar > span { display: block; height: 100%; background: var(--series); }
+.warn { color: var(--critical); }
+details > summary { cursor: pointer; list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary h2 { display: inline; }
+details > summary::after { content: " ▸"; color: var(--muted); font-size: 12px; }
+details[open] > summary::after { content: " ▾"; }
+header { align-items: center; }
+.chnav { display: flex; gap: 6px; align-items: center; margin-right: 4px; }
+.chnav a { position: relative; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; border: 2px solid transparent;
+  background: var(--surface); box-shadow: 0 0 0 1px var(--ring); color: var(--ink-2); text-decoration: none; font-size: 11px; font-weight: 700; }
+.chnav a img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.chnav a.on { border-color: var(--series); color: var(--ink); }
+.chnav a .dot { position: absolute; right: -3px; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--critical); border: 2px solid var(--page); }
+.chnav .sep { width: 1px; height: 22px; background: var(--axis); margin: 0 2px; }
+.chhead { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.chhead img { width: 48px; height: 48px; border-radius: 50%; }
+.chhead .name { font-size: 18px; font-weight: 700; }
+.chhead .right { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.chhead button { font: inherit; font-size: 12px; padding: 3px 10px; border: 1px solid var(--axis); border-radius: 6px; background: transparent; color: var(--ink); cursor: pointer; }
+.chnav a.txt { width: auto; border-radius: 15px; padding: 0 10px; font-size: 12px; font-weight: 600; }
+.chnav a.txt .cnt { margin-left: 4px; background: var(--series); color: #fff; border-radius: 8px; padding: 0 5px; font-size: 11px; }
+#v-thesis:not([hidden]) { display: flex; flex-direction: column; gap: 10px; }
+@media (max-width: 1200px) { .top { grid-template-columns: 1fr; } .split { grid-template-columns: 1fr; grid-template-areas: "gh" "gk" "gr" "rh" "rk" "rr" "ch" "ck" "cr"; } .split > .mid { border: 0; padding: 0; margin: 0; } }
+@media (max-width: 520px) { .charts { grid-template-columns: 1fr; } .tile .value { font-size: 22px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <nav class="chnav" id="chnav"></nav>
+    <h1 id="title">GPU &amp; Pipeline</h1>
+    <span class="meta" id="gpuname"></span>
+    <span class="meta" id="updated"></span>
+  </header>
+
+  <section class="card machines" id="machines" aria-label="Auslastung je Rechner"></section>
+  <div id="v-gpu">
+  <section class="top">
+    <div class="card tile">
+      <div class="label">Pipeline</div>
+      <div class="value" id="pipe-value">–</div>
+      <div class="sub" id="pipe-sub"></div>
+      <div class="sub" id="pipe-sched"></div>
+      <div class="form"><button type="button" id="drain-btn" class="drain">finish</button><span id="pipe-msg" class="sub"></span></div>
+    </div>
+  </section>
+
+  <section class="split">
+    <div class="colhead" style="grid-area:gh">GPU</div>
+    <div class="colhead mid" style="grid-area:rh">RAM (GPU + CPU)</div>
+    <div class="colhead" style="grid-area:ch">CPU</div>
+    <div class="tiles kpis" style="grid-area:gk">
+        <div class="card tile kpi">
+          <div class="label">Zielauslastung GPU</div>
+          <div class="value" id="kpi-value">–</div>
+          <div class="sub" id="kpi-sub"></div>
+          <div class="sub kpi-action" id="kpi-action"></div>
+          <div class="bar target"><span id="kpi-bar"></span><b id="kpi-mark"></b></div>
+          <form id="kpi-form" class="form">
+            <label for="kpi-input">Ziel</label>
+            <input id="kpi-input" type="number" min="10" max="100" step="5" inputmode="numeric" required> %
+            <button type="submit">setzen</button>
+            <span id="kpi-msg" class="sub"></span>
+          </form>
+        </div>
+        <div id="gpu-tiles" style="display:contents"></div>
+    </div>
+    <div class="tiles kpis mid" style="grid-area:rk">
+      <div class="card tile kpi">
+        <div class="label">Zielauslastung RAM</div>
+        <div class="value" id="rk-value">–</div>
+        <div class="sub" id="rk-sub"></div>
+        <div class="sub kpi-action" id="rk-action"></div>
+        <div class="bar target"><span id="hk-ram-bar"></span><b id="hk-ram-mark"></b></div>
+        <form id="rk-form" class="form">
+          <label for="hk-ram">Ziel</label><input id="hk-ram" type="number" min="10" max="95" step="5" inputmode="numeric" required> %
+          <button type="submit">setzen</button>
+          <span id="rk-msg" class="sub"></span>
+        </form>
+      </div>
+    </div>
+    <div class="tiles kpis" style="grid-area:ck">
+        <div class="card tile kpi">
+          <div class="label">Zielauslastung CPU</div>
+          <div class="value" id="hk-value">–</div>
+          <div class="sub" id="hk-sub"></div>
+          <div class="sub kpi-action" id="hk-action"></div>
+          <div class="bar target"><span id="hk-cpu-bar"></span><b id="hk-cpu-mark"></b></div>
+          <form id="hk-form" class="form">
+            <label for="hk-cpu">Ziel</label><input id="hk-cpu" type="number" min="10" max="100" step="5" inputmode="numeric" required> %
+            <button type="submit">setzen</button>
+            <span id="hk-msg" class="sub"></span>
+          </form>
+        </div>
+        <div id="cpu-tiles" style="display:contents"></div>
+    </div>
+    <div class="col" style="grid-area:gr">
+      <div class="charts">
+        <div class="card"><h2 class="chart-h">GPU % · 60 min<span class="lg"><i class="lg-pc"></i>PC<i class="lg-lap"></i>Laptop</span></h2><div class="chart" id="c-util"><canvas></canvas><div class="tip"></div></div></div>
+        <div class="card"><h2 class="chart-h">VRAM GB · 60 min<span class="lg"><i class="lg-pc"></i>PC<i class="lg-lap"></i>Laptop</span></h2><div class="chart" id="c-vram"><canvas></canvas><div class="tip"></div></div></div>
+      </div>
+      <div class="card scroll"><h2 id="gpu-open-h">GPU-Queue</h2><div id="gpu-open"></div></div>
+      <details class="card scroll"><summary><h2 id="gpu-failed-h">Fehlgeschlagen</h2></summary><div id="gpu-failed"></div></details>
+      <details class="card scroll"><summary><h2 id="gpu-done-h">Fertig</h2></summary><div id="gpu-done"></div></details>
+      <details class="card scroll"><summary><h2>Auf der GPU</h2></summary><div id="procs"></div></details>
+    </div>
+    <div class="col mid" style="grid-area:rr">
+      <div class="card"><h2 class="chart-h">RAM belegt % · 60 min<span class="lg"><i class="lg-pc"></i>PC<i class="lg-lap"></i>Laptop</span></h2><div class="chart" id="c-ram"><canvas></canvas><div class="tip"></div></div></div>
+      <div id="ram-tile"></div>
+    </div>
+    <div class="col" style="grid-area:cr">
+      <div class="charts one">
+        <div class="card"><h2>CPU-Auslastung % · 60 min</h2><div class="chart" id="c-cpu"><canvas></canvas><div class="tip"></div></div></div>
+      </div>
+      <div class="card scroll"><h2 id="cpu-open-h">CPU-Queue</h2><div id="cpu-open"></div></div>
+      <details class="card scroll"><summary><h2 id="cpu-failed-h">Fehlgeschlagen</h2></summary><div id="cpu-failed"></div></details>
+      <details class="card scroll"><summary><h2 id="cpu-done-h">Fertig</h2></summary><div id="cpu-done"></div></details>
+    </div>
+  </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (v, d = 0) => v == null ? "–" : Number(v).toFixed(d);
+const dur = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return h ? `${h}h ${String(m).padStart(2, "0")}m` : m ? `${m}m ${String(x).padStart(2, "0")}s` : `${x}s`; };
+const ts = iso => iso ? new Date(iso).getTime() / 1000 : null;
+const clock = iso => iso ? iso.slice(11, 16) : "";
+const wp = w => w ? `<span class="wp">${esc(w)}</span>` : "";
+const jobId = j => `<div class="id">${j.repo_label ? esc(j.repo_label) + " · " : ""}${esc(j.id)}</div>`;
+const st = (cls, icon, label) => `<span class="st ${cls}"><i>${icon}</i>${label}</span>`;
+$("machines").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-machine]");
+  if (!b) return;
+  b.disabled = true;
+  try {
+    await fetch("api/machine", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({id: b.dataset.machine, on: b.dataset.on === "1"})});
+    const r = await fetch("api/state", {cache: "no-store"});
+    state = await r.json(); renderMachines(state);
+  } finally { b.disabled = false; }
+});
+const hostName = h => ({laptop: "Laptop", uni: "Cluster"})[h] || (h || "PC");
+const kindOf = j => ((j.local_resources || j.resources)?.vram_gb || 0) > 0 ? "gpu" : "cpu";
+let state = null, serverOffset = 0;
+const dirty = {};
+
+function tile(label, value, sub, frac) {
+  const bar = frac == null ? "" : `<div class="bar"><span style="width:${Math.min(100, frac * 100).toFixed(1)}%"></span></div>`;
+  return `<div class="card tile"><div class="label">${label}</div><div class="value">${value}</div><div class="sub">${sub}</div>${bar}</div>`;
+}
+
+function machineRow(m, running, now, down) {
+  const cell = (label, value, frac, sub) => `<div class="mcell"><div class="mhead"><span>${label}</span><b>${value}</b></div>
+    <div class="bar"><span style="width:${frac == null ? 0 : Math.min(100, frac * 100).toFixed(1)}%"></span></div><div class="sub">${sub}</div></div>`;
+  const g = m.gpu || {}, h = m.host || {}, live = m.online && m.gpu;
+  const status = !m.enabled ? (running.length ? "finish: läuft aus, keine neuen" : "gestoppt")
+    : !m.online ? `offline${m.seen ? ", zuletzt " + new Date(m.seen * 1000).toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"}) : ""}`
+    : down ? `pausiert bis ${new Date(down * 1000).toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"})}`
+    : "online";
+  const extra = [m.power_source, m.battery_pct != null && m.power_source === "Akku" ? `${m.battery_pct} %` : null].filter(Boolean).join(" ");
+  const jobs = running.length ? running.map(j => `<div title="${esc(j.id)}">${kindOf(j).toUpperCase()} · ${esc(j.title)} · ${dur(now - ts(j.started_at))}</div>`).join("") : `<div>keine Jobs</div>`;
+  return `<div class="mrow ${m.online ? "" : "off"}">
+    <div class="mname-cell"><div class="mname"><i class="mdot ${m.id === "pc" ? "lg-pc" : m.id === "uni" ? "lg-uni" : "lg-lap"}"></i>${esc(m.label)}</div><div class="sub">${status}${extra ? " · " + esc(extra) : ""}${m.online && m.free_gpus != null ? ` · ${m.free_gpus} GPU frei` : ""}${m.queued ? ` · ${m.queued} in der Warteschlange` : ""}</div>
+      <div class="form"><button type="button" class="drain ${m.enabled ? "" : "go"}" data-machine="${esc(m.id)}" data-on="${m.enabled ? 0 : 1}">${m.enabled ? "finish" : "start"}</button></div></div>
+    ${cell("GPU", live ? `${fmt(g.util)} %` : "–", live ? g.util / 100 : null, live ? `${esc((g.name || "").replace("NVIDIA GeForce ", "").replace(" Laptop GPU", ""))} · ${fmt(g.temp_c)} °C · ${fmt(g.power_w)} W` : "–")}
+    ${cell("VRAM", live ? `${fmt(g.vram_used_gb, 1)} GB` : "–", live && g.vram_total_gb ? g.vram_used_gb / g.vram_total_gb : null, live ? `von ${fmt(g.vram_total_gb, 0)} GB` : "–")}
+    ${cell("CPU", m.online && h.cpu_pct != null ? `${fmt(h.cpu_pct)} %` : "–", m.online && h.cpu_pct != null ? h.cpu_pct / 100 : null, m.online ? `${h.cpus} Threads${h.cpu_temp_c != null ? " · " + fmt(h.cpu_temp_c) + " °C" : ""}` : "–")}
+    ${cell("RAM", m.online ? `${fmt(h.ram_used_gb, 1)} GB` : "–", m.online ? h.ram_used_gb / h.ram_total_gb : null, m.online ? `von ${fmt(h.ram_total_gb, 0)} GB` : "–")}
+    <div class="mjobs"><div class="mhead"><span>Jobs · ${running.length}</span></div>${jobs}</div>
+  </div>`;
+}
+
+function renderMachines(s) {   // steht auf allen Reitern, render() läuft nur auf dem ersten
+  const p = s.pipeline, now = Date.now() / 1000 - serverOffset;
+  $("machines").innerHTML = (s.machines || []).map(m => machineRow(m, p.running.filter(j => (j.on_host || "pc") === m.id && (!m.running_ids || m.running_ids.includes(j.id))), now, p.sched?.host_down?.[m.id])).join("");
+}
+
+function table(cols, rows, empty) {
+  if (!rows.length) return `<div class="empty">${empty}</div>`;
+  const head = cols.map(c => `<th class="${c.num ? "num" : ""}">${c.h}</th>`).join("");
+  const body = rows.map(r => `<tr>${cols.map(c => `<td class="${c.num ? "num" : ""}">${c.f(r)}</td>`).join("")}</tr>`).join("");
+  return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+function setInput(id, v) { const el = $(id); if (!dirty[id] && document.activeElement !== el) el.value = v ?? ""; }
+function mark(id, v) { $(id).style.left = `calc(${Math.min(100, v || 0)}% - 1px)`; }
+function fill(id, v) { $(id).style.width = `${Math.min(100, v || 0)}%`; }
+
+function gpuKpi(k, b, now) {
+  const target = k.target_gpu_util ?? b.target_gpu_util;
+  setInput("kpi-input", target); mark("kpi-mark", target);
+  if (!k.ts || now - k.ts > 20) {
+    $("kpi-value").textContent = "–"; $("kpi-sub").textContent = "Scheduler meldet sich nicht"; $("kpi-action").textContent = ""; fill("kpi-bar", 0); return;
+  }
+  const n = k.headroom || 0;
+  $("kpi-value").innerHTML = k.over_target ? "über Ziel" : k.ready_gpu ? `+${n} <span class="sub">Job${n === 1 ? "" : "s"} frei</span>` : "0 <span class=\"sub\">wartend</span>";
+  $("kpi-sub").textContent = `Ø 60 s ${fmt(k.gpu_util_avg)} % von ${fmt(target)} % · ${k.running_gpu} GPU-Jobs` + (k.boosted ? ` · +${k.boosted} über Basis ${k.max_parallel}` : "");
+  let a;
+  if (k.drain) a = k.drained ? st("done", "✓", "finish: alle Jobs fertig") : st("wait", "■", "finish: läuft aus, keine neuen");
+  else if (k.over_target) a = st("fail", "▼", "über Ziel: keine neuen GPU-Jobs, laufende bleiben");
+  else if (!k.ready_gpu) a = "keine startbereiten GPU-Jobs";
+  else if (n > 0) a = st("run", "▲", k.next_start_in_s > 0 ? `nächster Start in ${k.next_start_in_s} s, dann neu messen` : "holt sich weitere Jobs");
+  else if (k.limit === "GPU-Ziel") a = st("wait", "■", "nah am Ziel: wartet auf neue Messung");
+  else a = st("wait", "■", `begrenzt durch ${esc(k.limit)}`);
+  $("kpi-action").innerHTML = a;
+  fill("kpi-bar", k.gpu_util_avg);
+}
+
+function hostKpi(k, c, b, h, now) {
+  const tc = c.target_cpu_util ?? b.target_cpu_util, tr = c.target_ram_util ?? b.target_ram_util;
+  setInput("hk-cpu", tc); setInput("hk-ram", tr); mark("hk-cpu-mark", tc); mark("hk-ram-mark", tr);
+  const cpu = c.util ?? h.cpu_pct, ram = c.ram_util ?? 100 * h.ram_used_gb / h.ram_total_gb;
+  fill("hk-cpu-bar", cpu); fill("hk-ram-bar", ram);
+  const stale = !k.ts || now - k.ts > 20;
+  const ramOver = tr != null && ram >= tr, cpuOver = tc != null && cpu != null && cpu >= tc;
+  $("rk-value").innerHTML = `${fmt(ram)} % <span class="sub">von ${fmt(tr)} %</span>`;
+  $("rk-sub").textContent = `${fmt(h.ram_used_gb, 0)} / ${fmt(h.ram_total_gb, 0)} GB · gilt für GPU- und CPU-Jobs`;
+  $("rk-action").innerHTML = ramOver ? st("fail", "▼", "RAM-Ziel erreicht: keine neuen Jobs, laufende bleiben") : st("run", "●", "unter Ziel");
+  $("hk-sub").textContent = stale ? "Scheduler meldet sich nicht" : `CPU ${fmt(cpu)} % von ${fmt(tc)} % · ${c.running ?? 0} CPU-Jobs · max ${c.max_parallel ?? "–"}`;
+  if (stale) { $("hk-value").textContent = "–"; $("hk-action").textContent = ""; return; }
+  const n = c.headroom || 0;
+  $("hk-value").innerHTML = c.over_target ? "über Ziel" : c.ready ? `+${n} <span class="sub">Job${n === 1 ? "" : "s"} frei</span>` : "0 <span class=\"sub\">wartend</span>";
+  let a;
+  if (k.drain) a = k.drained ? st("done", "✓", "finish: alle Jobs fertig") : st("wait", "■", "finish: läuft aus, keine neuen");
+  else if (cpuOver) a = st("fail", "▼", "CPU-Ziel erreicht: keine neuen CPU-Jobs, laufende bleiben");
+  else if (ramOver) a = st("fail", "▼", "RAM-Ziel erreicht (Mitte)");
+  else if (!c.ready) a = "keine startbereiten CPU-Jobs";
+  else if (n > 0) a = st("run", "▲", "holt sich weitere CPU-Jobs");
+  else a = st("wait", "■", `begrenzt durch ${esc(c.limit)}`);
+  $("hk-action").innerHTML = a;
+}
+
+function pipeTile(k, p) {
+  $("pipe-value").innerHTML = `${p.counts.running} <span class="sub">laufen</span>`;
+  const gpu = p.running.filter(j => kindOf(j) === "gpu").length;
+  $("pipe-sub").textContent = `${gpu} GPU · ${p.counts.running - gpu} CPU · ${p.counts.open} wartend`;
+  $("pipe-sched").innerHTML = p.scheduler === "active" ? st("run", "●", "Scheduler aktiv") : st("wait", "○", "Scheduler aus");
+  const btn = $("drain-btn");
+  btn.classList.toggle("busy", !!k.drain && !k.drained);
+  btn.classList.toggle("go", !!k.drained);
+  if (!k.drain) { btn.textContent = "finish"; btn.title = "laufende Jobs fertigstellen, keine neuen starten"; btn.dataset.next = "1"; }
+  else if (!k.drained) { btn.textContent = `finish läuft (${k.running})`; btn.title = "klicken: doch weiter starten"; btn.dataset.next = "0"; }
+  else { btn.textContent = "starten"; btn.title = "alle Jobs fertig – Queue wieder starten"; btn.dataset.next = "0"; }
+}
+
+function jobTables(prefix, p, now, byId) {
+  const running = p.running.filter(j => kindOf(j) === prefix);
+  if ($(`${prefix}-running`)) $(`${prefix}-run-h`).textContent = `Laufende ${prefix.toUpperCase()}-Jobs · ${running.length}`;
+  if ($(`${prefix}-running`)) $(`${prefix}-running`).innerHTML = table([
+    {h: "Job", f: j => `${esc(j.title)}${j.on_host || prefix === "gpu" ? `<span class="hosttag">${esc(hostName(j.on_host))}</span>` : ""}${jobId(j)}`},
+    {h: "WP", f: j => wp(j.work_package)},
+    {h: "Läuft", num: true, f: j => dur(now - ts(j.started_at))},
+    {h: prefix === "gpu" ? "Peak RAM / VRAM" : "Peak RAM · Threads", num: true,
+     f: j => prefix === "gpu" ? `${fmt(j.peak_ram_gb, 1)} / ${fmt(j.peak_vram_gb, 1)} GB` : `${fmt(j.peak_ram_gb, 1)} GB · ${j.resources?.cpu_threads ?? "?"}`},
+  ], running.sort((a, b) => (a.started_at || "").localeCompare(b.started_at || "")), "Nichts läuft");
+
+  const openIds = new Set(p.open.map(j => j.id));
+  const waitOn = j => (j.depends_on || []).filter(d => openIds.has(d) || byId[d]).length;
+  const open = p.open.filter(j => kindOf(j) === prefix).sort((a, b) => (waitOn(a) ? 1 : 0) - (waitOn(b) ? 1 : 0)
+    || (b.priority || 0) - (a.priority || 0) || (a.created_at || "").localeCompare(b.created_at || ""));
+  const ready = open.filter(j => !waitOn(j)).length;
+  $(`${prefix}-open-h`).textContent = `${prefix.toUpperCase()}-Queue · ${open.length} (${ready} startbereit)`;
+  $(`${prefix}-open`).innerHTML = table([
+    {h: "Status", f: j => waitOn(j) ? st("wait", "◷", `wartet auf ${waitOn(j)}`) : st("wait", "▶", "startbereit")},
+    {h: "Job", f: j => `${esc(j.title)}${jobId(j)}`},
+    {h: "WP", f: j => wp(j.work_package)},
+    {h: prefix === "gpu" ? "RAM / VRAM" : "RAM · Threads", num: true,
+     f: j => prefix === "gpu" ? `${fmt(j.resources?.ram_gb, 0)} / ${fmt(j.resources?.vram_gb, 1)} GB` : `${fmt(j.resources?.ram_gb, 0)} GB · ${j.resources?.cpu_threads ?? "?"}`},
+    {h: "Seit", num: true, f: j => dur(now - ts(j.created_at))},
+  ], open.slice(0, 8), "Queue leer") + (open.length > 8 ? `<div class="empty">+ ${open.length - 8} weitere</div>` : "");
+
+  const failed = p.failed.filter(j => kindOf(j) === prefix).slice(0, 15);
+  $(`${prefix}-failed-h`).textContent = `Fehlgeschlagen (letzte ${failed.length})`;
+  $(`${prefix}-failed`).innerHTML = table([
+    {h: "Job", f: j => `${st("fail", "✕", "")} ${esc(j.title)}${jobId(j)}`},
+    {h: "WP", f: j => wp(j.work_package)},
+    {h: "Fehler", f: j => `<span class="err">${esc((j.error || (j.exit_code != null ? "exit " + j.exit_code : "")).slice(0, 90))}</span>`},
+    {h: "Um", num: true, f: j => clock(j.finished_at)},
+  ], failed, "Keine Fehler");
+
+  const done = p.done.filter(j => kindOf(j) === prefix).slice(0, 15);
+  $(`${prefix}-done-h`).textContent = `Fertig (letzte ${done.length})`;
+  $(`${prefix}-done`).innerHTML = table([
+    {h: "Job", f: j => `${st("done", "✓", "")} ${esc(j.title)}${jobId(j)}`},
+    {h: "Compute", f: j => `<span class="hosttag">${esc(hostName(j.on_host))}</span>`},
+    {h: "Dauer", num: true, f: j => dur(j.duration_s || 0)},
+    {h: "Um", num: true, f: j => clock(j.finished_at)},
+  ], done, "Noch nichts fertig");
+}
+
+function render() {
+  const s = state; if (!s) return;
+  const g = s.gpu, h = s.host, p = s.pipeline, b = p.budget || {}, k = p.sched || {}, c = k.cpu || {};
+  const now = Date.now() / 1000 - serverOffset;
+  $("gpuname").textContent = g.name || "keine GPU gefunden";
+  $("updated").textContent = "aktualisiert " + new Date(s.now * 1000).toLocaleTimeString("de-DE");
+
+
+  pipeTile(k, p);
+  gpuKpi(k, b, s.now);
+  hostKpi(k, c, b, h, s.now);
+
+  const reservedV = p.running.reduce((a, j) => a + (j.resources?.vram_gb || 0), 0);
+  $("gpu-tiles").innerHTML = [
+    `<div class="card tile"><div class="label">GPU &amp; VRAM</div>
+      <div class="value">${fmt(g.util)} % <span class="sub">· ${fmt(g.vram_used_gb, 1)} / ${fmt(g.vram_total_gb, 0)} GB</span></div>
+      <div class="barlabel"><span>GPU</span><span>Bus ${fmt(g.mem_util)} % · ${fmt(g.sm_mhz)} MHz</span></div>
+      <div class="bar"><span style="width:${Math.min(100, g.util || 0)}%"></span></div>
+      <div class="barlabel"><span>VRAM</span><span title="reserviert / Budget">res. ${fmt(reservedV, 0)} / ${fmt(b.vram_gb, 0)} GB</span></div>
+      <div class="bar"><span style="width:${g.vram_total_gb ? Math.min(100, 100 * g.vram_used_gb / g.vram_total_gb) : 0}%"></span></div></div>`,
+    tile("Leistung & Temperatur", `${fmt(g.power_w)} W <span class="sub">· ${fmt(g.temp_c)} °C</span>`, `Limit ${fmt(g.power_limit_w)} W · Lüfter ${fmt(g.fan)} %`, g.power_limit_w ? g.power_w / g.power_limit_w : null),
+  ].join("");
+  const ramPct = 100 * h.ram_used_gb / h.ram_total_gb;
+  $("cpu-tiles").innerHTML = [
+    tile("CPU-Auslastung", fmt(h.cpu_pct) + " %", `${fmt(h.cpu_temp_c)} °C · Last ${h.load.map(x => fmt(x, 1)).join(" · ")} (${h.cpus} Threads)`, h.cpu_pct == null ? null : h.cpu_pct / 100),
+  ].join("");
+  const ramGpu = p.running.filter(j => kindOf(j) === "gpu" && !j.on_host).reduce((a, j) => a + (j.peak_ram_gb || 0), 0);
+  const ramCpu = p.running.filter(j => kindOf(j) === "cpu" && !j.on_host).reduce((a, j) => a + (j.peak_ram_gb || 0), 0);
+  $("ram-tile").innerHTML = tile("RAM-Belegung", `${fmt(h.ram_used_gb, 0)} <span class="sub">/ ${fmt(h.ram_total_gb, 0)} GB</span>`,
+    `frei ${fmt(h.ram_total_gb - h.ram_used_gb, 0)} GB · Budget ${fmt(b.ram_gb, 0)} GB<br>Pipeline-Peaks: GPU-Jobs ${fmt(ramGpu, 1)} GB · CPU-Jobs ${fmt(ramCpu, 1)} GB`, ramPct / 100);
+
+  const byId = Object.fromEntries(p.running.map(j => [j.id, j]));
+  const maxProc = Math.max(1, ...s.procs.map(x => x.vram_gb));
+  const procs = [...s.procs].sort((a, b) => (b.job ? 1 : 0) - (a.job ? 1 : 0) || b.vram_gb - a.vram_gb);
+  $("procs").innerHTML = table([
+    {h: "Job", f: r => { const j = byId[r.job]; return j ? `${esc(j.title)}${jobId(j)}` : `<span class="err">${r.job ? esc(r.job) : "kein Pipeline-Job"}</span>`; }},
+    {h: "WP", f: r => wp(byId[r.job]?.work_package)},
+    {h: "Prozess", f: r => `<span title="${esc(r.process)}">${esc(byId[r.job] || r.process.length <= 70 ? r.process : r.process.slice(0, 70) + "…")}</span> <span class="id">${r.pid}</span>`},
+    {h: "VRAM", num: true, f: r => `${fmt(r.vram_gb, 2)} GB<span class="minibar"><span style="width:${(r.vram_gb / maxProc * 100).toFixed(0)}%"></span></span>`},
+  ], procs.slice(0, 4), "Keine Prozesse auf der GPU") + (procs.length > 4 ? `<div class="empty">+ ${procs.length - 4} weitere</div>` : "");
+
+  jobTables("gpu", p, now, byId);
+  jobTables("cpu", p, now, byId);
+
+  const gt = k.target_gpu_util ?? b.target_gpu_util, ct = c.target_cpu_util ?? b.target_cpu_util, rt = c.target_ram_util ?? b.target_ram_util;
+  drawChart("c-util", 1, 100, gt != null ? {v: gt, label: `Ziel ${gt} %`} : null, v => fmt(v) + " %", true);
+  drawChart("c-vram", 2, g.vram_total_gb || 32, b.vram_gb ? {v: b.vram_gb, label: `Budget ${b.vram_gb} GB`} : null, v => fmt(v, 1) + " GB", true);
+  drawChart("c-cpu", 5, 100, ct != null ? {v: ct, label: `Ziel ${ct} %`} : null, v => fmt(v) + " %");
+  drawChart("c-ram", 6, 100, rt != null ? {v: rt, label: `Ziel ${rt} %`} : null, v => fmt(v) + " %", true);
+}
+
+const hover = {};
+function drawChart(id, idx, ymax, ref, label, withLaptop) {
+  const box = $(id), cv = box.querySelector("canvas"), tip = box.querySelector(".tip");
+  const dpr = window.devicePixelRatio || 1, W = box.clientWidth, H = box.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const pad = {l: 32, r: 8, t: 8, b: 20}, pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const t1 = state.now, t0 = t1 - 3600;
+  const x = t => pad.l + (t - t0) / 3600 * pw, y = v => pad.t + ph - Math.min(1, v / ymax) * ph;
+  c.font = "11px system-ui, sans-serif"; c.fillStyle = css("--muted"); c.textAlign = "right"; c.textBaseline = "middle";
+  for (let i = 0; i <= 4; i++) {
+    const v = ymax * i / 4, yy = Math.round(y(v)) + .5;
+    c.strokeStyle = i ? css("--grid") : css("--axis"); c.lineWidth = 1;
+    c.beginPath(); c.moveTo(pad.l, yy); c.lineTo(W - pad.r, yy); c.stroke();
+    c.fillText(fmt(v), pad.l - 6, yy);
+  }
+  c.textAlign = "center"; c.textBaseline = "top";
+  for (let m = 60; m >= 0; m -= 30) c.fillText(m ? `−${m} min` : "jetzt", Math.min(W - pad.r - 14, Math.max(pad.l + 18, x(t1 - m * 60))), pad.t + ph + 5);
+  if (ref) {
+    const yy = Math.round(y(ref.v)) + .5;
+    c.strokeStyle = css("--ink-2"); c.setLineDash([4, 4]); c.beginPath(); c.moveTo(pad.l, yy); c.lineTo(W - pad.r, yy); c.stroke(); c.setLineDash([]);
+    c.fillStyle = css("--ink-2"); c.textAlign = "left"; c.textBaseline = "bottom"; c.fillText(ref.label, pad.l + 4, yy - 2);
+  }
+  const lap = withLaptop ? (state.remote_history?.laptop || []).filter(r => r[0] >= t0 && r[idx] != null) : [];
+  // hinter dem PC, schwach; eine Lücke (Laptop aus) bleibt eine Lücke
+  let seg = [];
+  const flush = () => {
+    if (seg.length > 1) {
+      c.beginPath(); seg.forEach((r, i) => i ? c.lineTo(x(r[0]), y(r[idx])) : c.moveTo(x(r[0]), y(r[idx])));
+      c.lineTo(x(seg.at(-1)[0]), y(0)); c.lineTo(x(seg[0][0]), y(0)); c.closePath(); c.fillStyle = css("--series-b-fill"); c.fill();
+      c.beginPath(); seg.forEach((r, i) => i ? c.lineTo(x(r[0]), y(r[idx])) : c.moveTo(x(r[0]), y(r[idx])));
+      c.strokeStyle = css("--series-b"); c.lineWidth = 1.25; c.globalAlpha = .75; c.lineJoin = "round"; c.stroke(); c.globalAlpha = 1;
+    }
+    seg = [];
+  };
+  for (const r of lap) { if (seg.length && r[0] - seg.at(-1)[0] > 30) flush(); seg.push(r); }
+  flush();
+  const pts = state.history.filter(r => r[0] >= t0 && r[idx] != null);
+  if (pts.length > 1) {
+    c.beginPath(); pts.forEach((r, i) => i ? c.lineTo(x(r[0]), y(r[idx])) : c.moveTo(x(r[0]), y(r[idx])));
+    c.lineTo(x(pts.at(-1)[0]), y(0)); c.lineTo(x(pts[0][0]), y(0)); c.closePath(); c.fillStyle = css("--series-fill"); c.fill();
+    c.beginPath(); pts.forEach((r, i) => i ? c.lineTo(x(r[0]), y(r[idx])) : c.moveTo(x(r[0]), y(r[idx])));
+    c.strokeStyle = css("--series"); c.lineWidth = 2; c.lineJoin = "round"; c.stroke();
+  }
+  const hx = hover[id];
+  if (hx != null && pts.length) {
+    const t = t0 + (hx - pad.l) / pw * 3600;
+    let best = pts[0]; for (const r of pts) if (Math.abs(r[0] - t) < Math.abs(best[0] - t)) best = r;
+    const px = x(best[0]), py = y(best[idx]);
+    c.strokeStyle = css("--axis"); c.lineWidth = 1; c.beginPath(); c.moveTo(px + .5, pad.t); c.lineTo(px + .5, pad.t + ph); c.stroke();
+    c.fillStyle = css("--series"); c.strokeStyle = css("--surface"); c.lineWidth = 2;
+    c.beginPath(); c.arc(px, py, 4, 0, 7); c.fill(); c.stroke();
+    tip.style.display = "block";
+    const near = lap.reduce((a, r) => !a || Math.abs(r[0] - best[0]) < Math.abs(a[0] - best[0]) ? r : a, null);
+    const lapText = near && Math.abs(near[0] - best[0]) < 30 ? ` · Laptop <b>${label(near[idx])}</b>` : "";
+    tip.innerHTML = `${withLaptop ? "PC " : ""}<b>${label(best[idx])}</b>${lapText} · ${new Date(best[0] * 1000).toLocaleTimeString("de-DE")}`;
+    tip.style.left = Math.min(W - tip.offsetWidth, Math.max(0, px - tip.offsetWidth / 2)) + "px";
+    tip.style.top = Math.max(0, py - 34) + "px";
+  } else tip.style.display = "none";
+}
+for (const id of ["c-util", "c-vram", "c-cpu", "c-ram"]) {
+  const box = $(id);
+  box.addEventListener("pointermove", e => { hover[id] = e.clientX - box.getBoundingClientRect().left; render(); });
+  box.addEventListener("pointerleave", () => { hover[id] = null; render(); });
+}
+
+async function post(url, body, msgId, ok, fail) {
+  try {
+    const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    if (!r.ok) throw new Error(r.status);
+    $(msgId).textContent = ok; return true;
+  } catch (err) { $(msgId).innerHTML = `<span class="warn">✕ ${fail}</span>`; return false; }
+  finally { setTimeout(() => { $(msgId).textContent = ""; }, 4000); }
+}
+for (const id of ["kpi-input", "hk-cpu", "hk-ram"]) $(id).addEventListener("input", () => { dirty[id] = true; });
+$("kpi-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const v = Number($("kpi-input").value);
+  if (await post("api/target", {target: v}, "kpi-msg", `gespeichert: ${v} %`, "nicht gespeichert (10–100 %)")) {
+    dirty["kpi-input"] = false; $("kpi-input").blur();
+    if (state) { state.pipeline.budget.target_gpu_util = v; if (state.pipeline.sched) state.pipeline.sched.target_gpu_util = v; render(); }
+  }
+});
+async function hostTarget(body, msgId, ok) {
+  if (await post("api/host-target", body, msgId, ok, "nicht gespeichert (CPU 10–100, RAM 10–95 %)")) {
+    for (const id of ["hk-cpu", "hk-ram"]) dirty[id] = false;
+    document.activeElement.blur();
+    if (state) { const t = {}; if (body.cpu != null) t.target_cpu_util = body.cpu; if (body.ram != null) t.target_ram_util = body.ram;
+      Object.assign(state.pipeline.budget, t); const c = state.pipeline.sched?.cpu; if (c) Object.assign(c, t); render(); }
+  }
+}
+$("hk-form").addEventListener("submit", e => { e.preventDefault(); const cpu = Number($("hk-cpu").value); hostTarget({cpu}, "hk-msg", `gespeichert: ${cpu} %`); });
+$("rk-form").addEventListener("submit", e => { e.preventDefault(); const ram = Number($("hk-ram").value); hostTarget({ram}, "rk-msg", `gespeichert: ${ram} %`); });
+$("drain-btn").addEventListener("click", async () => {
+  const drain = $("drain-btn").dataset.next === "1";
+  if (await post("api/drain", {drain}, "pipe-msg", drain ? "finish: keine neuen Jobs" : "Queue läuft wieder", "nicht gespeichert")) {
+    if (state && state.pipeline.sched) { const k = state.pipeline.sched; k.drain = drain; k.drained = drain && !k.running; render(); }
+  }
+});
+
+async function poll() {
+  if (!document.hidden) {
+    try {
+      const r = await fetch("api/state", {cache: "no-store"});
+      state = await r.json(); serverOffset = Date.now() / 1000 - state.now; renderMachines(state); if (page() === "gpu") render();
+    } catch (e) { $("updated").innerHTML = `<span class="warn">✕ Server nicht erreichbar</span>`; }
+  }
+  setTimeout(poll, 3000);
+}
+
+const GPU_ICON = `<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 15V7l4 2.5V7l4 2.5V7l4 2.5V2h2v13z"/></svg>`;
+const n0 = v => v == null ? "–" : Number(v).toLocaleString("de-DE");
+const when = x => { if (x == null || x === "") return ""; const d = new Date(typeof x === "number" ? x * 1000 : x);
+  const o = {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"};
+  if (d.getFullYear() !== new Date().getFullYear()) o.year = "numeric";
+  return d.toLocaleString("de-DE", o); };
+
+// Reiter: id, order, match(hash), view (id des Containers, wird angelegt), title, nav(aktiv) → HTML, show(), resize()
+const tabs = [];
+let navHtml = "";
+function registerTab(t) {
+  tabs.push(t); tabs.sort((a, b) => a.order - b.order);
+  if (!$(t.view)) { const d = document.createElement("div"); d.id = t.view; d.hidden = true; document.querySelector("main").append(d); }
+}
+const tabOf = () => tabs.find(t => t.match(location.hash));
+const page = () => tabOf()?.id || "gpu";
+
+function navRender() {
+  const pg = page();
+  const html = `<a href="#" class="${pg === "gpu" ? "on" : ""}" title="GPU &amp; Pipeline">${GPU_ICON}</a>`
+    + tabs.map(t => t.nav(pg === t.id)).join("");
+  if (html !== navHtml) $("chnav").innerHTML = navHtml = html;
+}
+
+function showView() {
+  const t = tabOf();
+  $("v-gpu").hidden = !!t;
+  for (const x of tabs) $(x.view).hidden = x !== t;
+  $("title").textContent = t ? t.title : "GPU & Pipeline";
+  $("gpuname").hidden = !!t;
+  navRender();
+  if (t) t.show(); else if (state) render();
+}
+
+let thesis = null;
+async function thesisLoad() {
+  const r = await fetch("api/thesis", {cache: "no-store"}).then(r => r.json()).catch(() => null);
+  if (r) thesis = r;
+  if (page() === "thesis") thesisRender();
+}
+
+function thesisRender() {
+  const v = $("v-thesis"), d = thesis;
+  if (!d) { v.innerHTML = `<div class="card empty">lädt …</div>`; return; }
+  if (d.error) { v.innerHTML = `<div class="card empty">${esc(d.error)}</div>`; return; }
+  const t = d.tasks, area = a => `${esc(a.label)} ${a.open} offen · ${a.done} erledigt`;
+  const count = (x, cls, icon) => x ? st(cls, icon, ` ${x}`) : "";
+  v.innerHTML = `<div class="tiles">`
+    + tile("WPs offen", n0(d.open), d.areas.map(a => `${esc(a.label)} ${a.open}`).join(" · "))
+    + tile("WPs erledigt", n0(d.done), d.areas.map(a => `${esc(a.label)} ${a.done}`).join(" · "))
+    + tile("Tasks in Arbeit", n0(t.running + t.open), `${t.running} laufen · ${t.open} wartend`)
+    + tile("Entwürfe", n0(t.draft), "warten auf Freigabe")
+    + tile("Tasks fertig", n0(t.done), `${t.failed} fehlgeschlagen`)
+    + tile("GPU-Stunden", fmt(d.gpu_hours, 1), "über den Scheduler gelaufen")
+    + `</div><div class="card scroll"><h2>Offene Work-Packages · ${d.rows.length}</h2>` + table([
+      {h: "WP", f: r => wp(r.wp)},
+      {h: "Titel", f: r => esc(r.title)},
+      {h: "Bereich", f: r => esc(r.area)},
+      {h: "Aufwand", f: r => `<span class="err">${esc(r.effort)}</span>`},
+      {h: "Status", f: r => `<span class="err">${esc(r.status)}</span>`},
+      {h: "Tasks", f: r => [count(r.tasks.draft, "wait", "✎"), count(r.tasks.open, "wait", "◷"), count(r.tasks.running, "run", "▶"),
+        count(r.tasks.done, "done", "✓"), count(r.tasks.failed, "fail", "✕")].filter(Boolean).join(" ") || `<span class="id">–</span>`},
+    ], d.rows, "Keine offenen Work-Packages") + `</div>`;
+}
+
+async function thesisPoll() { if (!document.hidden && page() === "thesis") await thesisLoad(); setTimeout(thesisPoll, 20000); }
+
+async function loadTabs() {
+  const c = await fetch("api/dashboard", {cache: "no-store"}).then(r => r.json()).catch(() => null);
+  if (!c) return;
+  if (c.thesis) registerTab({id: "thesis", order: 30, view: "v-thesis", title: c.thesis, match: h => h === "#thesis", show: thesisLoad,
+    nav: on => `<a href="#thesis" class="txt ${on ? "on" : ""}" title="Work-Packages der Masterarbeit">${esc(c.thesis)}</a>`});
+  for (const src of c.scripts) await new Promise(done => { const s = document.createElement("script"); s.src = src.replace(/^\//, ""); s.onload = s.onerror = done; document.body.append(s); });
+  showView();
+}
+
+window.addEventListener("hashchange", showView);
+window.addEventListener("resize", () => { const t = tabOf(); if (t) t.resize?.(); else if (state) render(); });
+showView();
+poll();
+thesisPoll();
+loadTabs();
+</script>
+</body>
+</html>
